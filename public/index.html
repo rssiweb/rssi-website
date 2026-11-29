@@ -1123,6 +1123,223 @@
             padding: 0 12px;
         }
     </style>
+    <!-- ======= CSR Partnerships Promo Section ======= -->
+    <!-- Needs: Bootstrap 5.2.3, Bootstrap Icons 1.11.3 and main.css (--color-primary) already loaded on the page -->
+    <style>
+        .csr-promo-wrap {
+            background: #f8f9fa;
+            padding: 40px 0;
+        }
+
+        .csr-promo {
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 28px;
+            padding: 44px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.06);
+        }
+
+        /* .csr-promo h2 {
+            font-size: clamp(30px, 4vw, 44px);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #0f172a;
+            margin: 0 0 12px;
+        }
+
+        .csr-promo h2 span {
+            color: var(--color-primary);
+        }
+
+        .csr-promo .csr-promo-text {
+            color: #4f4f5a;
+            font-size: 17px;
+            line-height: 1.7;
+            max-width: 680px;
+            margin: 0 0 24px;
+        } */
+
+        .csr-promo-points {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
+            max-width: 880px;
+            margin: 0 0 28px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .csr-promo-points li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--color-default);
+        }
+
+        .csr-promo-points i {
+            color: var(--color-primary);
+            font-size: 20px;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .csr-promo-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--color-primary);
+            color: #fff;
+            font-weight: 700;
+            padding: 15px 30px;
+            border-radius: 50px;
+            box-shadow: 0 8px 24px rgba(206, 18, 18, 0.25);
+            transition: 0.3s;
+        }
+
+        .csr-promo-btn:hover {
+            background: rgba(206, 18, 18, 0.85);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 575px) {
+            .csr-promo {
+                padding: 26px 22px;
+                border-radius: 22px;
+            }
+        }
+    </style>
+    <!-- Needs: Bootstrap 5.2.3 (CSS + JS bundle), Bootstrap Icons 1.11.3 and main.css (--color-primary) on the page -->
+    <style>
+        .gi-section {
+            padding: 50px 0;
+        }
+
+        .gi-banner {
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        }
+
+        .gi-banner .carousel-item img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .gi-banner .carousel-indicators {
+            margin-bottom: 10px;
+        }
+
+        .gi-banner .carousel-indicators [data-bs-target] {
+            width: 22px;
+            height: 6px;
+            border: 0;
+            border-radius: 6px;
+            background-color: #fff;
+            opacity: .7;
+        }
+
+        .gi-banner .carousel-indicators .active {
+            background-color: var(--color-primary);
+            opacity: 1;
+        }
+
+        .gi-card {
+            height: 100%;
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .gi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.09);
+        }
+
+        .gi-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 18px;
+        }
+
+        .gi-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(206, 18, 18, 0.1);
+            color: var(--color-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .gi-tag {
+            background: rgba(206, 18, 18, 0.08);
+            color: var(--color-primary);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            padding: 6px 14px;
+            border-radius: 50px;
+        }
+
+        .gi-card h4 {
+            font-size: 21px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0 0 10px;
+        }
+
+        .gi-card p {
+            color: #4f4f5a;
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0 0 20px;
+            flex-grow: 1;
+        }
+
+        .gi-btn {
+            align-self: flex-start;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--color-primary);
+            color: #fff;
+            font-weight: 700;
+            font-size: 14px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+
+        .gi-btn:hover {
+            background: rgba(206, 18, 18, 0.85);
+            color: #fff;
+        }
+
+        @media (max-width: 575px) {
+            .gi-banner .carousel-item img {
+                height: 200px;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -1172,7 +1389,7 @@
                             <li><a href="internships">Internships</a></li>
                             <li><a href="membership">Membership</a></li>
                             <li><a href="careers">Careers</a></li>
-                            <li><a href="corporate-partners">Corporate Partners</a></li>
+                            <li><a href="csr-partners">Corporate Partners</a></li>
                         </ul>
                     </li>
 
@@ -1741,6 +1958,91 @@
         </section>
         <!-- End Why Us Section -->
 
+        <!-- ======= Get Involved Section ======= -->
+        <section id="get-involved">
+            <div class="container">
+
+                <div class="row text-center">
+                    <div class="col-lg-8 mx-auto">
+                        <h2 class="mb-3">Get Involved</h2>
+                        <p class="text-muted">There are many ways to get involved with RSSI and make a difference in
+                            your community.</p>
+                    </div>
+                </div>
+
+                <section class="gi-section">
+                    <div class="container">
+
+                        <!-- Banner (replace the image paths with your own photos) -->
+                        <div id="giCarousel" class="carousel slide gi-banner mb-4" data-bs-ride="carousel">
+                            <div class="carousel-indicators">
+                                <button type="button" data-bs-target="#giCarousel" data-bs-slide-to="0" class="active"
+                                    aria-label="Slide 1"></button>
+                                <!-- <button type="button" data-bs-target="#giCarousel" data-bs-slide-to="1"
+                                    aria-label="Slide 2"></button> -->
+                            </div>
+                            <div class="carousel-inner">
+                                <div class="carousel-item active" data-bs-interval="4000">
+                                    <img src="/img/get-involved-1.png" alt="RSSI volunteers and students together">
+                                </div>
+                                <!-- <div class="carousel-item" data-bs-interval="4000">
+                                    <img src="/img/get-involved-2.jpeg" alt="RSSI community programs">
+                                </div> -->
+                            </div>
+                        </div>
+
+                        <!-- Cards -->
+                        <div class="row g-4">
+                            <div class="col-lg-4 col-md-6">
+                                <div class="gi-card">
+                                    <div class="gi-top">
+                                        <div class="gi-icon"><i class="bi bi-people"></i></div>
+                                        <span class="gi-tag">Get Involved</span>
+                                    </div>
+                                    <h4>Volunteer Program</h4>
+                                    <p>Give your time. Create real impact. Join our on-ground initiatives and help make
+                                        a
+                                        difference in communities.</p>
+                                    <a href="/volunteering?program=standard" class="gi-btn">Join Us <i
+                                            class="bi bi-arrow-right"></i></a>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-4 col-md-6">
+                                <div class="gi-card">
+                                    <div class="gi-top">
+                                        <div class="gi-icon"><i class="bi bi-mortarboard"></i></div>
+                                        <span class="gi-tag">Get Involved</span>
+                                    </div>
+                                    <h4>Internships</h4>
+                                    <p>Learn. Contribute. Grow. Gain hands-on experience while working on meaningful
+                                        social-impact projects.</p>
+                                    <a href="/internships" class="gi-btn">Apply Now <i
+                                            class="bi bi-arrow-right"></i></a>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-4 col-md-6">
+                                <div class="gi-card">
+                                    <div class="gi-top">
+                                        <div class="gi-icon"><i class="bi bi-briefcase"></i></div>
+                                        <span class="gi-tag">Get Involved</span>
+                                    </div>
+                                    <h4>Careers</h4>
+                                    <p>Build a career with purpose. Explore openings at RSSI Foundation and grow your
+                                        skills while creating real social impact.</p>
+                                    <a href="/careers" class="gi-btn">View Openings <i
+                                            class="bi bi-arrow-right"></i></a>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+            </div>
+        </section>
+        <!-- End Get Involved Section -->
+
         <!-- ======= Stats Counter Section ======= -->
         <section id="stats-counter" class="stats-counter">
             <div class="container">
@@ -1864,7 +2166,48 @@
         </section>
         <!-- End Gallery Section -->
 
-        <!-- ======= Clients Section ======= -->
+        <!-- ======= CSR Partnerships ======= -->
+        <section id="clients" class="clients">
+            <div class="container">
+
+                <div class="row text-center">
+                    <div class="col-lg-8 mx-auto">
+                        <h2 class="mb-3">CSR Partnerships</h2>
+                        <p class="text-muted">Your trusted, audited and compliant NGO partner</p>
+                    </div>
+                </div>
+
+                <section class="csr-promo-wrap">
+                    <div class="container">
+                        <div class="csr-promo">
+                            <!-- <h2><span>CSR</span> Partnerships</h2> -->
+                            <p class="csr-promo-text">
+                                Partner with RSSI Foundation to create measurable, audit-ready social impact
+                                backed by 80G tax benefits.
+                            </p>
+
+                            <ul class="csr-promo-points">
+                                <li><i class="bi bi-check-circle"></i>CSR - Compliant</li>
+                                <li><i class="bi bi-check-circle"></i>Transparent Reporting</li>
+                                <li><i class="bi bi-check-circle"></i>Employee Volunteering</li>
+                                <li><i class="bi bi-check-circle"></i>Tailored CSR projects for company goals</li>
+                                <li><i class="bi bi-check-circle"></i>High visibility with national presence</li>
+                            </ul>
+
+                            <a href="/csr-partners" class="csr-promo-btn">
+                                <i class="bi bi-buildings"></i> Explore CSR Partnerships <i
+                                    class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </section>
+                <!-- End CSR Partnerships Promo Section -->
+
+            </div>
+        </section>
+        <!-- End CSR Partnerships Section -->
+
+        <!-- ======= Our Partners ======= -->
         <section id="clients" class="clients">
             <div class="container">
 
@@ -2005,7 +2348,7 @@
                 </div>
             </div>
         </section>
-        <!-- End Clients Section -->
+        <!-- End Our Partners Section -->
 
         <!-- Latest Blogs Section -->
         <section class="rssi-blogs-section py-5 bg-light">
