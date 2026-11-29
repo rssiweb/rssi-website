@@ -1123,98 +1123,6 @@
             padding: 0 12px;
         }
     </style>
-    <!-- ======= CSR Partnerships Promo Section ======= -->
-    <!-- Needs: Bootstrap 5.2.3, Bootstrap Icons 1.11.3 and main.css (--color-primary) already loaded on the page -->
-    <style>
-        .csr-promo-wrap {
-            background: #f8f9fa;
-            padding: 40px 0;
-        }
-
-        .csr-promo {
-            background: #fff;
-            border: 1px solid #eee;
-            border-radius: 28px;
-            padding: 44px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.06);
-        }
-
-        /* .csr-promo h2 {
-            font-size: clamp(30px, 4vw, 44px);
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            color: #0f172a;
-            margin: 0 0 12px;
-        }
-
-        .csr-promo h2 span {
-            color: var(--color-primary);
-        }
-
-        .csr-promo .csr-promo-text {
-            color: #4f4f5a;
-            font-size: 17px;
-            line-height: 1.7;
-            max-width: 680px;
-            margin: 0 0 24px;
-        } */
-
-        .csr-promo-points {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 14px;
-            max-width: 880px;
-            margin: 0 0 28px;
-            padding: 0;
-            list-style: none;
-        }
-
-        .csr-promo-points li {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: #f8f9fa;
-            border: 1px solid #e9ecef;
-            border-radius: 12px;
-            padding: 14px 18px;
-            font-weight: 600;
-            font-size: 15px;
-            color: var(--color-default);
-        }
-
-        .csr-promo-points i {
-            color: var(--color-primary);
-            font-size: 20px;
-            line-height: 1;
-            flex-shrink: 0;
-        }
-
-        .csr-promo-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            background: var(--color-primary);
-            color: #fff;
-            font-weight: 700;
-            padding: 15px 30px;
-            border-radius: 50px;
-            box-shadow: 0 8px 24px rgba(206, 18, 18, 0.25);
-            transition: 0.3s;
-        }
-
-        .csr-promo-btn:hover {
-            background: rgba(206, 18, 18, 0.85);
-            color: #fff;
-            transform: translateY(-2px);
-        }
-
-        @media (max-width: 575px) {
-            .csr-promo {
-                padding: 26px 22px;
-                border-radius: 22px;
-            }
-        }
-    </style>
     <!-- Needs: Bootstrap 5.2.3 (CSS + JS bundle), Bootstrap Icons 1.11.3 and main.css (--color-primary) on the page -->
     <style>
         .gi-section {
@@ -1337,6 +1245,198 @@
         @media (max-width: 575px) {
             .gi-banner .carousel-item img {
                 height: 200px;
+            }
+        }
+    </style>
+
+    <style>
+        /* ---------- Section ---------- */
+        .csr-promo-wrap {
+            padding: 60px 0;
+            text-align: center;
+        }
+
+        .csr-promo-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(206, 18, 18, 0.08);
+            border: 1px solid rgba(206, 18, 18, 0.12);
+            color: var(--color-primary);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            padding: 7px 16px;
+            border-radius: 50px;
+            margin-bottom: 18px;
+        }
+
+        /* .csr-promo-wrap h2 {
+            font-size: clamp(30px, 4vw, 42px);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #0f172a;
+            margin: 0 0 12px;
+        }
+
+        .csr-promo-wrap h2 span {
+            color: var(--color-primary);
+        }
+
+        .csr-promo-sub {
+            color: #6c757d;
+            font-size: 18px;
+            max-width: 560px;
+            margin: 0 auto 30px;
+        } */
+
+        /* ---------- Slider: exactly 4 cards visible, arrows on both sides ---------- */
+        .csr-slider {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 30px;
+        }
+
+        .csr-track {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            gap: 24px;
+            list-style: none;
+            margin: 0;
+            padding: 12px 0;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+        }
+
+        .csr-track::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* 4 cards per view: (100% - 3 gaps) / 4 */
+        .csr-feature {
+            flex: 0 0 calc((100% - 72px) / 4);
+            scroll-snap-align: start;
+            background: #fff;
+            border: 1px solid rgba(55, 55, 63, 0.1);
+            padding: 40px 24px;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .csr-feature:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        .csr-feature .pt-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 26px;
+            border-radius: 50%;
+            background: rgba(206, 18, 18, 0.1);
+            color: var(--color-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        .csr-feature h4 {
+            font-size: 20px;
+            font-weight: 400;
+            color: var(--color-default);
+            margin: 0 0 18px;
+        }
+
+        .csr-feature p {
+            font-size: 15px;
+            color: #6c757d;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* ---------- Arrows ---------- */
+        .csr-arrow {
+            flex-shrink: 0;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 1px solid #e0e0e0;
+            background: #fff;
+            color: var(--color-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            transition: 0.3s;
+            padding: 0;
+        }
+
+        .csr-arrow:hover:not(:disabled) {
+            background: var(--color-primary);
+            color: #fff;
+            border-color: var(--color-primary);
+        }
+
+        .csr-arrow:disabled {
+            opacity: .4;
+            cursor: default;
+        }
+
+        .csr-arrow[hidden] {
+            display: none;
+        }
+
+        /* ---------- Button ---------- */
+        .csr-promo-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--color-primary);
+            color: #fff;
+            font-weight: 700;
+            padding: 15px 32px;
+            border-radius: 50px;
+            box-shadow: 0 8px 24px rgba(206, 18, 18, 0.25);
+            transition: 0.3s;
+        }
+
+        .csr-promo-btn:hover {
+            background: rgba(206, 18, 18, 0.85);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        /* ---------- Responsive: tablet 2 cards, mobile 1 card ---------- */
+        @media (max-width: 991px) {
+            .csr-feature {
+                flex-basis: calc((100% - 24px) / 2);
+            }
+        }
+
+        @media (max-width: 575px) {
+            .csr-promo-wrap {
+                padding: 40px 0;
+            }
+
+            .csr-feature {
+                flex-basis: 100%;
+            }
+
+            .csr-arrow {
+                width: 36px;
+                height: 36px;
+                font-size: 15px;
+            }
+
+            .csr-slider {
+                gap: 8px;
             }
         }
     </style>
@@ -1964,7 +2064,7 @@
 
                 <div class="row text-center">
                     <div class="col-lg-8 mx-auto">
-                        <h2 class="mb-3">Get Involved</h2>
+                        <h2 class="mb-3">Together, We Can Do More</h2>
                         <p class="text-muted">There are many ways to get involved with RSSI and make a difference in
                             your community.</p>
                     </div>
@@ -2166,47 +2266,6 @@
         </section>
         <!-- End Gallery Section -->
 
-        <!-- ======= CSR Partnerships ======= -->
-        <section id="clients" class="clients">
-            <div class="container">
-
-                <div class="row text-center">
-                    <div class="col-lg-8 mx-auto">
-                        <h2 class="mb-3">CSR Partnerships</h2>
-                        <p class="text-muted">Your trusted, audited and compliant NGO partner</p>
-                    </div>
-                </div>
-
-                <section class="csr-promo-wrap">
-                    <div class="container">
-                        <div class="csr-promo">
-                            <!-- <h2><span>CSR</span> Partnerships</h2> -->
-                            <p class="csr-promo-text">
-                                Partner with RSSI Foundation to create measurable, audit-ready social impact
-                                backed by 80G tax benefits.
-                            </p>
-
-                            <ul class="csr-promo-points">
-                                <li><i class="bi bi-check-circle"></i>CSR - Compliant</li>
-                                <li><i class="bi bi-check-circle"></i>Transparent Reporting</li>
-                                <li><i class="bi bi-check-circle"></i>Employee Volunteering</li>
-                                <li><i class="bi bi-check-circle"></i>Tailored CSR projects for company goals</li>
-                                <li><i class="bi bi-check-circle"></i>High visibility with national presence</li>
-                            </ul>
-
-                            <a href="/csr-partners" class="csr-promo-btn">
-                                <i class="bi bi-buildings"></i> Explore CSR Partnerships <i
-                                    class="bi bi-arrow-right"></i>
-                            </a>
-                        </div>
-                    </div>
-                </section>
-                <!-- End CSR Partnerships Promo Section -->
-
-            </div>
-        </section>
-        <!-- End CSR Partnerships Section -->
-
         <!-- ======= Our Partners ======= -->
         <section id="clients" class="clients">
             <div class="container">
@@ -2346,9 +2405,58 @@
                         </div>
                     </div>
                 </div>
+
+                <section class="csr-promo-wrap">
+                    <div class="container">
+                        <span class="csr-promo-badge"><i class="bi bi-patch-check-fill"></i> Audited &amp; Compliant
+                            NGO</span>
+                        <h2><span>CSR</span> Partnerships</h2>
+                        <p class="text-muted">Your trusted, audited and compliant NGO partner</p>
+
+                        <div class="csr-slider">
+                            <button type="button" class="csr-arrow" id="csrPrev" aria-label="Previous"><i
+                                    class="bi bi-chevron-left"></i></button>
+
+                            <ul class="csr-track" id="csrTrack">
+                                <li class="csr-feature">
+                                    <span class="pt-icon"><i class="bi bi-patch-check"></i></span>
+                                    <h4>CSR - Compliant</h4>
+                                    <p>Programs aligned with Schedule VII of the Companies Act.</p>
+                                </li>
+                                <li class="csr-feature">
+                                    <span class="pt-icon"><i class="bi bi-file-earmark-text"></i></span>
+                                    <h4>Transparent Reporting</h4>
+                                    <p>Audited accounts, clear metrics and regular impact assessment.</p>
+                                </li>
+                                <li class="csr-feature">
+                                    <span class="pt-icon"><i class="bi bi-people"></i></span>
+                                    <h4>Employee Volunteering</h4>
+                                    <p>Skills-based volunteering tailored for your company's workforce.</p>
+                                </li>
+                                <li class="csr-feature">
+                                    <span class="pt-icon"><i class="bi bi-bullseye"></i></span>
+                                    <h4>Tailored CSR Projects</h4>
+                                    <p>Co-created initiatives aligned with your company goals.</p>
+                                </li>
+                                <li class="csr-feature">
+                                    <span class="pt-icon"><i class="bi bi-geo-alt"></i></span>
+                                    <h4>Multi-State Presence</h4>
+                                    <p>High visibility with a presence across multiple states.</p>
+                                </li>
+                            </ul>
+
+                            <button type="button" class="csr-arrow" id="csrNext" aria-label="Next"><i
+                                    class="bi bi-chevron-right"></i></button>
+                        </div>
+
+                        <a href="/csr-partners" class="csr-promo-btn">
+                            <i class="bi bi-buildings"></i> Explore CSR Partnerships <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </section>
             </div>
         </section>
-        <!-- End Our Partners Section -->
+        <!-- End CSR Partnerships Section -->
 
         <!-- Latest Blogs Section -->
         <section class="rssi-blogs-section py-5 bg-light">
@@ -2959,6 +3067,28 @@
         });
 
         $(document).ready(loadTeamMembers);
+    </script>
+    <script>
+        (function () {
+            var track = document.getElementById('csrTrack');
+            var prev = document.getElementById('csrPrev');
+            var next = document.getElementById('csrNext');
+            if (!track) return;
+
+            function update() {
+                var max = track.scrollWidth - track.clientWidth;
+                prev.hidden = next.hidden = max <= 2;
+                prev.disabled = track.scrollLeft <= 2;
+                next.disabled = track.scrollLeft >= max - 2;
+            }
+            function step() { return track.firstElementChild.offsetWidth + 24; }
+
+            prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: 'smooth' }); });
+            next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: 'smooth' }); });
+            track.addEventListener('scroll', update);
+            window.addEventListener('resize', update);
+            update();
+        })();
     </script>
 </body>
 
