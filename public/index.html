@@ -2075,12 +2075,12 @@
 
                         <!-- Banner (replace the image paths with your own photos) -->
                         <div id="giCarousel" class="carousel slide gi-banner mb-4" data-bs-ride="carousel">
-                            <div class="carousel-indicators">
+                            <!-- <div class="carousel-indicators">
                                 <button type="button" data-bs-target="#giCarousel" data-bs-slide-to="0" class="active"
                                     aria-label="Slide 1"></button>
-                                <!-- <button type="button" data-bs-target="#giCarousel" data-bs-slide-to="1"
-                                    aria-label="Slide 2"></button> -->
-                            </div>
+                                <button type="button" data-bs-target="#giCarousel" data-bs-slide-to="1"
+                                    aria-label="Slide 2"></button>
+                            </div> -->
                             <div class="carousel-inner">
                                 <div class="carousel-item active" data-bs-interval="4000">
                                     <img src="/img/get-involved-1.png" alt="RSSI volunteers and students together">
@@ -3073,21 +3073,74 @@
             var track = document.getElementById('csrTrack');
             var prev = document.getElementById('csrPrev');
             var next = document.getElementById('csrNext');
+            var slider = track && track.parentElement;
             if (!track) return;
 
-            function update() {
-                var max = track.scrollWidth - track.clientWidth;
-                prev.hidden = next.hidden = max <= 2;
-                prev.disabled = track.scrollLeft <= 2;
-                next.disabled = track.scrollLeft >= max - 2;
-            }
-            function step() { return track.firstElementChild.offsetWidth + 24; }
+            var DELAY = 3000;   // time between auto slides (ms)
+            var timer = null;
+            var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-            prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: 'smooth' }); });
-            next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: 'smooth' }); });
-            track.addEventListener('scroll', update);
+            function maxScroll() { return track.scrollWidth - track.clientWidth; }
+            function hasOverflow() { return maxScroll() > 2; }
+
+            function step() {
+                var gap = parseFloat(getComputedStyle(track).columnGap) || 24;
+                return track.firstElementChild.offsetWidth + gap;
+            }
+
+            /* show arrows only when there is something to scroll */
+            function update() {
+                prev.hidden = next.hidden = !hasOverflow();
+            }
+
+            /* go forward one card; loop back to the first card at the end */
+            function goNext() {
+                if (!hasOverflow()) return;
+                if (track.scrollLeft >= maxScroll() - 2) {
+                    track.scrollTo({ left: 0, behavior: 'smooth' });
+                } else {
+                    track.scrollBy({ left: step(), behavior: 'smooth' });
+                }
+            }
+
+            /* go back one card; loop to the last card at the start */
+            function goPrev() {
+                if (!hasOverflow()) return;
+                if (track.scrollLeft <= 2) {
+                    track.scrollTo({ left: maxScroll(), behavior: 'smooth' });
+                } else {
+                    track.scrollBy({ left: -step(), behavior: 'smooth' });
+                }
+            }
+
+            /* autoplay */
+            function stop() { clearInterval(timer); timer = null; }
+            function start() {
+                stop();
+                if (reduceMotion) return;
+                timer = setInterval(goNext, DELAY);
+            }
+
+            /* manual arrows (restart the timer after a click) */
+            next.addEventListener('click', function () { goNext(); start(); });
+            prev.addEventListener('click', function () { goPrev(); start(); });
+
+            /* pause while the user is interacting */
+            slider.addEventListener('mouseenter', stop);
+            slider.addEventListener('mouseleave', start);
+            slider.addEventListener('focusin', stop);
+            slider.addEventListener('focusout', start);
+            slider.addEventListener('touchstart', stop, { passive: true });
+            slider.addEventListener('touchend', start, { passive: true });
+
+            /* pause when the tab is hidden */
+            document.addEventListener('visibilitychange', function () {
+                if (document.hidden) { stop(); } else { start(); }
+            });
+
             window.addEventListener('resize', update);
             update();
+            start();
         })();
     </script>
 </body>
