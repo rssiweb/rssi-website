@@ -33,265 +33,444 @@
         integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <!-- AOS Animation -->
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-
     <!-- Template Main CSS File -->
     <link href="/css/main.css?v=7.1.0" rel="stylesheet">
 
-    <!-- Custom CSS for Talent Ecosystem -->
+    <!-- Talent Ecosystem styles (uses --color-primary from main.css; move to main.css if you like) -->
     <style>
-        :root {
-            /* DeepSeek Color Palette */
-            --deepseek-primary: #0d6efd;
-            --deepseek-secondary: #6c757d;
-            --deepseek-success: #198754;
-            --deepseek-info: #0dcaf0;
-            --deepseek-warning: #ffc107;
-            --deepseek-danger: #dc3545;
-            --deepseek-dark: #212529;
-            --deepseek-light: #f8f9fa;
-            --deepseek-bg-gradient: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            --deepseek-card-bg: rgba(255, 255, 255, 0.95);
-            --deepseek-border: rgba(13, 110, 253, 0.1);
-            --deepseek-shadow: 0 8px 30px rgba(13, 110, 253, 0.08);
+        /* ---------- Hero ---------- */
+        .te-hero {
+            background: #fff;
+            padding: 70px 0;
+            min-height: auto;
         }
 
-        .talent-hero {
-            background: linear-gradient(135deg, var(--deepseek-primary) 0%, #0b5ed7 100%);
-            color: white;
-            padding: 5rem 0;
-            margin-bottom: 3rem;
-            border-radius: 0 0 30px 30px;
-        }
-
-        .talent-hero h1 {
-            font-weight: 800;
-            font-size: 3.5rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .talent-hero p {
-            font-size: 1.2rem;
-            opacity: 0.9;
-            max-width: 700px;
-            margin: 0 auto 2rem;
-        }
-
-        .feature-card {
-            background: var(--deepseek-card-bg);
-            border: 1px solid var(--deepseek-border);
-            border-radius: 15px;
-            padding: 2rem;
-            margin-bottom: 2rem;
-            transition: all 0.3s ease;
-            height: 100%;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-10px);
-            box-shadow: var(--deepseek-shadow);
-        }
-
-        .feature-icon {
-            width: 70px;
-            height: 70px;
-            background: linear-gradient(135deg, var(--deepseek-primary) 0%, #0b5ed7 100%);
-            border-radius: 50%;
-            display: flex;
+        /* .te-badge {
+            display: inline-flex;
             align-items: center;
-            justify-content: center;
-            margin-bottom: 1.5rem;
-        }
-
-        .feature-icon i {
-            font-size: 2rem;
-            color: white;
-        }
-
-        .ecosystem-stats {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            padding: 4rem 0;
-            border-radius: 20px;
-            margin: 4rem 0;
-        }
-
-        .stat-item {
-            text-align: center;
-            padding: 1.5rem;
-        }
-
-        .stat-number {
-            font-size: 3rem;
-            font-weight: 800;
-            color: var(--deepseek-primary);
-            line-height: 1;
-            margin-bottom: 0.5rem;
-        }
-
-        .stat-label {
-            color: var(--deepseek-secondary);
-            font-weight: 500;
-            font-size: 1.1rem;
-        }
-
-        .process-step {
-            display: flex;
-            align-items: center;
-            margin-bottom: 2rem;
-            padding: 1.5rem;
-            background: var(--deepseek-card-bg);
-            border-radius: 15px;
-            border: 1px solid var(--deepseek-border);
-        }
-
-        .step-number {
-            width: 60px;
-            height: 60px;
-            background: linear-gradient(135deg, var(--deepseek-primary) 0%, #0b5ed7 100%);
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
+            gap: 8px;
+            background: rgba(206, 18, 18, 0.08);
+            border: 1px solid rgba(206, 18, 18, 0.12);
+            color: var(--color-primary);
             font-weight: 700;
-            margin-right: 1.5rem;
-            flex-shrink: 0;
-        }
-
-        .cta-section {
-            background: linear-gradient(135deg, var(--deepseek-primary) 0%, #0b5ed7 100%);
-            color: white;
-            padding: 4rem 0;
-            border-radius: 20px;
-            margin: 4rem 0;
-        }
-
-        .btn-ecosystem {
-            padding: 1rem 2.5rem;
-            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: .02em;
+            text-transform: uppercase;
+            padding: 8px 18px;
             border-radius: 50px;
-            font-size: 1.1rem;
-            transition: all 0.3s ease;
+            margin-bottom: 24px;
+        } */
+
+        /* .te-hero h1 {
+            font-size: clamp(34px, 4.4vw, 52px);
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 20px;
+        } */
+
+        /* .te-hero h1 span {
+            color: var(--color-primary);
         }
 
-        .btn-ecosystem-primary {
-            background: white;
-            color: var(--deepseek-primary);
-            border: none;
-        }
+        .te-lead {
+            color: #4f4f5a;
+            font-size: 18px;
+            line-height: 1.7;
+            max-width: 560px;
+            margin-bottom: 26px;
+        } */
 
-        .btn-ecosystem-primary:hover {
-            background: var(--deepseek-light);
-            transform: translateY(-3px);
-            box-shadow: 0 10px 25px rgba(255, 255, 255, 0.2);
-        }
-
-        .btn-ecosystem-outline {
-            background: transparent;
-            color: white;
-            border: 2px solid white;
-        }
-
-        .btn-ecosystem-outline:hover {
-            background: white;
-            color: var(--deepseek-primary);
-            transform: translateY(-3px);
-        }
-
-        .testimonial-card {
-            background: var(--deepseek-card-bg);
-            border-radius: 15px;
-            padding: 2rem;
-            margin-bottom: 2rem;
-            border: 1px solid var(--deepseek-border);
-        }
-
-        .testimonial-avatar {
-            width: 70px;
-            height: 70px;
-            border-radius: 50%;
-            object-fit: cover;
-            margin-bottom: 1rem;
-        }
-
-        .company-logo-grid {
+        .te-checks {
+            list-style: none;
+            padding: 0;
+            margin: 0;
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 2rem;
-            align-items: center;
-            padding: 2rem;
-            background: var(--deepseek-card-bg);
-            border-radius: 15px;
+            gap: 12px;
+            font-weight: 600;
         }
 
-        .company-logo {
-            max-width: 150px;
-            max-height: 60px;
+        .te-checks i {
+            color: var(--color-primary);
+            margin-right: 10px;
+        }
+
+        /* role path cards (right side of hero) */
+        .te-paths {
+            display: grid;
+            gap: 18px;
+        }
+
+        .te-path {
+            display: block;
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 24px;
+            padding: 26px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.07);
+            color: var(--color-default);
+            transition: 0.3s;
+        }
+
+        .te-path:hover {
+            transform: translateY(-5px);
+            border-color: rgba(206, 18, 18, 0.3);
+            box-shadow: 0 20px 44px rgba(206, 18, 18, 0.12);
+            color: var(--color-default);
+        }
+
+        .te-path .te-top {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+
+        .te-icon {
+            width: 56px;
+            height: 56px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: rgba(206, 18, 18, 0.1);
+            color: var(--color-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+        }
+
+        .te-path small {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            color: var(--color-primary);
+        }
+
+        .te-path h3 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+        }
+
+        .te-path p {
+            color: #6c757d;
+            font-size: 15px;
+            margin: 0 0 16px;
+        }
+
+        .te-go {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--color-primary);
+            color: #fff;
+            font-weight: 700;
+            font-size: 14px;
+            padding: 10px 22px;
+            border-radius: 50px;
+            box-shadow: 0 8px 20px rgba(206, 18, 18, 0.22);
+        }
+
+        .te-path.alt .te-go {
+            background: transparent;
+            color: var(--color-primary);
+            border: 2px solid var(--color-primary);
+            box-shadow: none;
+            padding: 8px 20px;
+        }
+
+        /* ---------- Section heading ---------- */
+        .te-head {
+            text-align: center;
+            max-width: 680px;
+            margin: 0 auto 40px;
+        }
+
+        .te-head h2 {
+            font-size: clamp(28px, 3.6vw, 38px);
+            /* font-weight: 800; */
+            letter-spacing: -0.02em;
+            color: var(--color-primary);
+            margin: 0 0 10px;
+        }
+
+        .te-head p {
+            color: #6c757d;
+            margin: 0;
+        }
+
+        /* ---------- About ---------- */
+        .te-about p {
+            color: #4f4f5a;
+            line-height: 1.8;
+        }
+
+        .te-about img {
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+            width: 100%;
+        }
+
+        /* ---------- How it works (tabs) ---------- */
+        .te-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 36px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .te-tabs .nav-link {
+            border-radius: 50px;
+            padding: 12px 28px;
+            font-weight: 700;
+            color: var(--color-primary);
+            border: 2px solid var(--color-primary);
+            background: transparent;
+        }
+
+        .te-tabs .nav-link.active {
+            background: var(--color-primary);
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(206, 18, 18, 0.22);
+        }
+
+        .te-step {
+            height: 100%;
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 22px;
+            padding: 28px 24px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .te-step .te-num {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: var(--color-primary);
+            color: #fff;
+            font-weight: 800;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+            box-shadow: 0 6px 16px rgba(206, 18, 18, 0.25);
+        }
+
+        .te-step h4 {
+            font-size: 19px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0 0 8px;
+        }
+
+        .te-step p {
+            color: #6c757d;
+            font-size: 15px;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .te-cta-row {
+            text-align: center;
+            margin-top: 34px;
+        }
+
+        .te-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            border: 2px solid var(--color-primary);
+            background: var(--color-primary);
+            color: #fff;
+            box-shadow: 0 8px 24px rgba(206, 18, 18, 0.25);
+            transition: 0.3s;
+        }
+
+        .te-btn:hover {
+            background: rgba(206, 18, 18, 0.85);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        /* ---------- Why join ---------- */
+        .te-sub {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            color: var(--color-primary);
+            margin: 0 0 22px;
+        }
+
+        .te-sub:before,
+        .te-sub:after {
+            content: "";
+            height: 1px;
+            flex: 1;
+            background: rgba(206, 18, 18, 0.2);
+        }
+
+        /* ---------- Partners ---------- */
+        .te-logos {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .te-logo {
+            width: 200px;
+            height: 100px;
+            background: #fff;
+            border-radius: 16px;
+            padding: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            transition: 0.3s;
+        }
+
+        .te-logo img {
+            max-width: 100%;
+            max-height: 56px;
             object-fit: contain;
             filter: grayscale(100%);
-            opacity: 0.7;
-            transition: all 0.3s ease;
+            opacity: .9;
+            transition: 0.3s;
         }
 
-        .company-logo:hover {
+        .te-logo:hover {
+            transform: translateY(-6px);
+        }
+
+        .te-logo:hover img {
             filter: grayscale(0);
             opacity: 1;
         }
 
-        .how-it-works-diagram {
-            position: relative;
-            padding: 3rem 0;
+        /* ---------- Final CTA ---------- */
+        .te-final {
+            background: var(--color-primary);
+            color: #fff;
+            border-radius: 28px;
+            padding: 56px 30px;
+            text-align: center;
         }
 
-        .diagram-step {
-            position: relative;
-            padding: 2rem;
-            background: var(--deepseek-card-bg);
-            border-radius: 15px;
-            margin-bottom: 2rem;
-            border: 1px solid var(--deepseek-border);
+        .te-final h2 {
+            font-size: clamp(26px, 3.4vw, 36px);
+            font-weight: 800;
+            margin: 0 0 12px;
         }
 
-        .diagram-connector {
-            position: absolute;
-            left: 50%;
-            top: 100%;
-            width: 2px;
-            height: 40px;
-            background: var(--deepseek-primary);
-            opacity: 0.3;
-            transform: translateX(-50%);
+        .te-final p {
+            max-width: 640px;
+            margin: 0 auto 28px;
+            opacity: .92;
         }
 
-        @media (max-width: 768px) {
-            .talent-hero h1 {
-                font-size: 2.5rem;
+        .te-final .te-btns {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .te-final .te-wbtn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            background: #fff;
+            color: var(--color-primary);
+            border: 2px solid #fff;
+            transition: 0.3s;
+        }
+
+        .te-final .te-wbtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+            color: var(--color-primary);
+        }
+
+        .te-final .te-wbtn.ghost {
+            background: transparent;
+            color: #fff;
+        }
+
+        .te-final .te-wbtn.ghost:hover {
+            background: #fff;
+            color: var(--color-primary);
+        }
+
+        .te-final small {
+            display: block;
+            margin-top: 22px;
+            opacity: .85;
+        }
+
+        .te-final small a {
+            color: #fff;
+            font-weight: 700;
+            text-decoration: underline;
+        }
+
+        /* ---------- FAQ ---------- */
+        .te-faq .accordion-item {
+            border: 1px solid #eee;
+            border-radius: 16px !important;
+            margin-bottom: 14px;
+            overflow: hidden;
+        }
+
+        .te-faq .accordion-button {
+            font-weight: 700;
+            color: #0f172a;
+            box-shadow: none;
+        }
+
+        .te-faq .accordion-button:not(.collapsed) {
+            color: var(--color-primary);
+            background: rgba(206, 18, 18, 0.06);
+        }
+
+        .te-faq .accordion-body {
+            color: #6c757d;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 575px) {
+            .te-hero {
+                padding: 40px 0;
             }
 
-            .talent-hero {
-                padding: 3rem 0;
-            }
-
-            .process-step {
-                flex-direction: column;
-                text-align: center;
-            }
-
-            .step-number {
-                margin-right: 0;
-                margin-bottom: 1rem;
-            }
-
-            .company-logo-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 1rem;
+            .te-final {
+                padding: 40px 20px;
+                border-radius: 22px;
             }
         }
     </style>
-
-    
 </head>
 
 <body>
@@ -303,7 +482,6 @@
     <main id="main">
 
         <!-- ======= Breadcrumbs ======= -->
-        <!-- Replace your existing breadcrumbs div with this -->
         <div class="breadcrumbs">
             <div class="container">
                 <div class="d-flex justify-content-between align-items-center">
@@ -314,401 +492,339 @@
         </div>
         <!-- End Breadcrumbs -->
 
-        <!-- Hero Section -->
-        <section class="talent-hero" data-aos="fade-up">
+        <!-- ======= Hero: choose your path ======= -->
+        <section class="te-hero">
             <div class="container">
-                <div class="row justify-content-center text-center">
-                    <div class="col-lg-8">
-                        <h1>Build Your Talent Ecosystem</h1>
-                        <p class="lead">Connect, Collaborate, and Create Opportunities in Our Dynamic Talent Community.
-                            Join the movement that's transforming how businesses find talent and how talent finds
-                            purpose.</p>
-                        <div class="mt-4">
-                            <a href="#join-now" class="btn btn-ecosystem-primary btn-ecosystem me-3">Join Now</a>
-                            <a href="#how-it-works" class="btn btn-ecosystem-outline btn-ecosystem">Learn More</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
+                <div class="row align-items-center gy-5">
 
-        <!-- What is Talent Ecosystem -->
-        <section class="section" data-aos="fade-up">
-            <div class="container">
-                <div class="row align-items-center">
-                    <div class="col-lg-6">
-                        <h2 class="mb-4">What is Our Talent Ecosystem?</h2>
-                        <p class="mb-4">
-                            Our Talent Ecosystem is more than just a recruitment platform. It is a community-driven
-                            initiative designed to empower individuals with meaningful employment opportunities. As a
-                            project of RSSI, this platform connects job seekers, employers, and opportunity creators to
-                            build pathways to sustainable livelihoods.
+                    <div class="col-lg-7 hero-content">
+                        <!-- <span class="te-badge"><i class="bi bi-patch-check-fill"></i> RSSI Talent Ecosystem</span> -->
+                        <h1>Where Talent Meets <span>Opportunity</span></h1>
+                        <p class="te-lead">
+                            A community-driven initiative by RSSI that connects job seekers, employers and
+                            opportunity creators to build pathways to sustainable livelihoods.
                         </p>
-                        <p class="mb-4">
-                            We focus on supporting individuals from economically weaker and underserved communities by
-                            providing access to job opportunities across all levels, from entry-level roles to skilled
-                            and professional careers. Our ecosystem reduces employment barriers and promotes dignity of
-                            work, while helping organizations access committed and capable talent.
+                        <ul class="te-checks">
+                            <li><i class="bi bi-check-circle"></i>Free registration for job seekers and employers</li>
+                            <li><i class="bi bi-check-circle"></i>Jobs from entry-level to skilled and professional
+                                roles</li>
+                            <li><i class="bi bi-check-circle"></i>Focus on dignity of work and underserved communities
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="col-lg-5">
+                        <div class="te-paths">
+                            <a href="/jobs" class="te-path">
+                                <div class="te-top">
+                                    <span class="te-icon"><i class="bi bi-person-workspace"></i></span>
+                                    <div><small>For Candidates</small>
+                                        <h3>I'm looking for a job</h3>
+                                    </div>
+                                </div>
+                                <p>Browse open positions and apply to opportunities that match your skills.</p>
+                                <span class="te-go">Search Jobs <i class="bi bi-arrow-right"></i></span>
+                            </a>
+
+                            <a href="https://login.rssi.in/recruiters/" class="te-path alt">
+                                <div class="te-top">
+                                    <span class="te-icon"><i class="bi bi-building"></i></span>
+                                    <div><small>For Recruiters</small>
+                                        <h3>I'm hiring talent</h3>
+                                    </div>
+                                </div>
+                                <p>Register your organization, post openings and connect with candidates.</p>
+                                <span class="te-go">Recruiter Login <i class="bi bi-arrow-right"></i></span>
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ======= About ======= -->
+        <section class="section-bg te-about">
+            <div class="container">
+                <div class="row align-items-center gy-4">
+                    <div class="col-lg-6">
+                        <div class="te-head text-start mx-0 mb-3">
+                            <h2>What Is Our Talent Ecosystem?</h2>
+                        </div>
+                        <p>
+                            Our Talent Ecosystem is more than a recruitment platform. As a project of RSSI, it is
+                            a community-driven initiative designed to empower individuals with meaningful employment
+                            opportunities.
                         </p>
-                        <!-- <div class="d-flex">
-                            <div class="me-4">
-                                <h3 class="text-primary">15+</h3>
-                                <p>Companies Connected</p>
-                            </div>
-                            <div class="me-4">
-                                <h3 class="text-primary">100+</h3>
-                                <p>Talents Matched</p>
-                            </div>
-                            <div>
-                                <h3 class="text-primary">95%</h3>
-                                <p>Success Rate</p>
-                            </div>
-                        </div> -->
+                        <p class="mb-0">
+                            We support individuals from economically weaker and underserved communities with access
+                            to jobs at all levels, reducing employment barriers and promoting dignity of work, while
+                            helping organizations find committed and capable talent.
+                        </p>
                     </div>
                     <div class="col-lg-6">
-                        <img src="img/te_photo_1.jpg" alt="Talent Ecosystem Illustration"
-                            class="img-fluid rounded-3 shadow">
+                        <img src="/img/te_photo_1.jpg" alt="RSSI Talent Ecosystem" class="img-fluid">
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Benefits Section -->
-        <section class="section bg-light" data-aos="fade-up">
+        <!-- ======= How it works: tabs ======= -->
+        <section id="how-it-works">
             <div class="container">
-                <div class="row mb-5 text-center">
-                    <div class="col-lg-8 mx-auto">
-                        <h2 class="mb-3">Why Join Our Ecosystem?</h2>
-                        <p class="text-muted">Discover the benefits of being part of our growing community</p>
-                    </div>
-                </div>
-                <div class="row g-4">
-                    <div class="col-md-4">
-                        <div class="feature-card">
-                            <div class="feature-icon">
-                                <i class="bi bi-people-fill"></i>
-                            </div>
-                            <h4>Access to Quality Talent</h4>
-                            <p>Connect with pre-vetted, qualified candidates who are actively seeking opportunities
-                                aligned with their skills and aspirations.</p>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="feature-card">
-                            <div class="feature-icon">
-                                <i class="bi bi-shield-check"></i>
-                            </div>
-                            <h4>Verified Profiles</h4>
-                            <p>All candidates undergo rigorous verification processes ensuring authenticity and quality
-                                in every connection.</p>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="feature-card">
-                            <div class="feature-icon">
-                                <i class="bi bi-graph-up"></i>
-                            </div>
-                            <h4>Growth Opportunities</h4>
-                            <p>Scale your organization with the right talent at the right time, driving sustainable
-                                growth and success.</p>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="feature-card">
-                            <div class="feature-icon">
-                                <i class="bi bi-hand-thumbs-up"></i>
-                            </div>
-                            <h4>Social Impact</h4>
-                            <p>Create meaningful employment opportunities and contribute to community development
-                                through responsible hiring.</p>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="feature-card">
-                            <div class="feature-icon">
-                                <i class="bi bi-lightning-charge"></i>
-                            </div>
-                            <h4>Streamlined Process</h4>
-                            <p>Our intuitive platform simplifies recruitment, from posting jobs to scheduling interviews
-                                and making offers.</p>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="feature-card">
-                            <div class="feature-icon">
-                                <i class="bi bi-award"></i>
-                            </div>
-                            <h4>Recognition & Rewards</h4>
-                            <p>Get recognized for your contributions to the ecosystem and access exclusive rewards and
-                                opportunities.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- How It Works -->
-        <section id="how-it-works" class="section" data-aos="fade-up">
-            <div class="container">
-                <div class="row mb-5 text-center">
-                    <div class="col-lg-8 mx-auto">
-                        <h2 class="mb-3">How Our Ecosystem Works</h2>
-                        <p class="text-muted">Simple steps to join and start making a difference</p>
-                    </div>
+                <div class="te-head">
+                    <h2>How It Works</h2>
+                    <p>Pick your role to see exactly what to do next.</p>
                 </div>
 
-                <div class="how-it-works-diagram">
-                    <div class="row">
-                        <div class="col-lg-10 mx-auto">
-                            <div class="diagram-step" data-aos="fade-right">
-                                <div class="step-number">1</div>
-                                <div>
-                                    <h4>Register Your Organization</h4>
-                                    <p>Create your company profile and tell us about your hiring needs. Our team will
-                                        verify your organization to maintain ecosystem quality.</p>
+                <ul class="te-tabs nav" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-candidate"
+                            type="button" role="tab">
+                            <i class="bi bi-person-workspace me-2"></i>I'm a Candidate</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-recruiter" type="button"
+                            role="tab">
+                            <i class="bi bi-building me-2"></i>I'm a Recruiter</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <!-- Candidate -->
+                    <div class="tab-pane fade show active" id="tab-candidate" role="tabpanel">
+                        <div class="row g-4">
+                            <div class="col-lg-3 col-md-6">
+                                <div class="te-step">
+                                    <div class="te-num">1</div>
+                                    <h4>Browse Jobs</h4>
+                                    <p>Explore current openings across roles and levels on our jobs page.</p>
                                 </div>
-                                <div class="diagram-connector"></div>
                             </div>
-
-                            <div class="diagram-step" data-aos="fade-left" data-aos-delay="100">
-                                <div class="step-number">2</div>
-                                <div>
-                                    <h4>Define Your Requirements</h4>
-                                    <p>Post job opportunities with detailed requirements. Our AI-powered system will
-                                        match you with suitable candidates from our talent pool.</p>
+                            <div class="col-lg-3 col-md-6">
+                                <div class="te-step">
+                                    <div class="te-num">2</div>
+                                    <h4>Find Your Match</h4>
+                                    <p>Pick the positions that fit your skills, experience and aspirations.</p>
                                 </div>
-                                <div class="diagram-connector"></div>
                             </div>
-
-                            <div class="diagram-step" data-aos="fade-right" data-aos-delay="200">
-                                <div class="step-number">3</div>
-                                <div>
-                                    <h4>Connect with Talent</h4>
-                                    <p>Review matched profiles, conduct interviews through our platform, and connect
-                                        with potential candidates directly.</p>
+                            <div class="col-lg-3 col-md-6">
+                                <div class="te-step">
+                                    <div class="te-num">3</div>
+                                    <h4>Apply</h4>
+                                    <p>Submit your application directly to the employer through the portal.</p>
                                 </div>
-                                <div class="diagram-connector"></div>
                             </div>
-
-                            <!-- <div class="diagram-step" data-aos="fade-left" data-aos-delay="300">
-                                <div class="step-number">4</div>
-                                <div>
-                                    <h4>Hire & Onboard</h4>
-                                    <p>Make offers, complete documentation, and onboard new hires seamlessly through our
-                                        integrated system.</p>
+                            <div class="col-lg-3 col-md-6">
+                                <div class="te-step">
+                                    <div class="te-num">4</div>
+                                    <h4>Grow With Us</h4>
+                                    <p>Stay connected with the community for ongoing support and new opportunities.</p>
                                 </div>
-                                <div class="diagram-connector"></div>
-                            </div> -->
+                            </div>
+                        </div>
+                        <div class="te-cta-row"><a href="/jobs" class="te-btn">Search Jobs <i
+                                    class="bi bi-arrow-right"></i></a></div>
+                    </div>
 
-                            <div class="diagram-step" data-aos="fade-up" data-aos-delay="400">
-                                <div class="step-number">4</div>
-                                <div>
+                    <!-- Recruiter -->
+                    <div class="tab-pane fade" id="tab-recruiter" role="tabpanel">
+                        <div class="row g-4">
+                            <div class="col-lg-3 col-md-6">
+                                <div class="te-step">
+                                    <div class="te-num">1</div>
+                                    <h4>Register</h4>
+                                    <p>Create your company profile and share your hiring needs. We verify organizations
+                                        to keep quality high.</p>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-6">
+                                <div class="te-step">
+                                    <div class="te-num">2</div>
+                                    <h4>Post Openings</h4>
+                                    <p>Publish job opportunities with clear requirements and manage multiple positions.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-6">
+                                <div class="te-step">
+                                    <div class="te-num">3</div>
+                                    <h4>Connect With Talent</h4>
+                                    <p>Review candidates, interview and connect with potential hires directly.</p>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-6">
+                                <div class="te-step">
+                                    <div class="te-num">4</div>
                                     <h4>Grow Together</h4>
-                                    <p>Access ongoing support, training resources, and community events to ensure
-                                        long-term success and growth within the ecosystem.</p>
+                                    <p>Access ongoing support, resources and community events for long-term success.</p>
                                 </div>
                             </div>
                         </div>
+                        <div class="te-cta-row"><a href="https://login.rssi.in/recruiters/" class="te-btn">Go to
+                                Recruiter Portal <i class="bi bi-arrow-right"></i></a></div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Stats Section -->
-        <!-- <section class="ecosystem-stats" data-aos="fade-up">
+        <!-- ======= Why join ======= -->
+        <section class="why-us section-bg">
             <div class="container">
-                <div class="row text-center">
-                    <div class="col-md-3 col-6 mb-4">
-                        <div class="stat-item">
-                            <div class="stat-number">3</div>
-                            <div class="stat-label">Companies</div>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-6 mb-4">
-                        <div class="stat-item">
-                            <div class="stat-number">150+</div>
-                            <div class="stat-label">Active Talents</div>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-6 mb-4">
-                        <div class="stat-item">
-                            <div class="stat-number">10+</div>
-                            <div class="stat-label">Jobs Posted</div>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-6 mb-4">
-                        <div class="stat-item">
-                            <div class="stat-number">95%</div>
-                            <div class="stat-label">Satisfaction Rate</div>
-                        </div>
-                    </div>
+                <div class="te-head">
+                    <h2>Why Join Our Ecosystem</h2>
+                    <p>Benefits for both sides of the hiring journey.</p>
                 </div>
-            </div>
-        </section> -->
 
-        <!-- Testimonials -->
-        <!-- <section class="section" data-aos="fade-up">
-            <div class="container">
-                <div class="row mb-5 text-center">
-                    <div class="col-lg-8 mx-auto">
-                        <h2 class="mb-3">Success Stories</h2>
-                        <p class="text-muted">Hear from our ecosystem partners</p>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-4 mb-4">
-                        <div class="testimonial-card">
-                            <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80"
-                                alt="Sarah Johnson" class="testimonial-avatar">
-                            <h5>Sarah Johnson</h5>
-                            <p class="text-muted mb-3">HR Director, TechNova Solutions</p>
-                            <p>"The talent ecosystem transformed our hiring process. We found three perfect candidates
-                                within a week. The quality of talent is exceptional!"</p>
+                <h3 class="te-sub">For Candidates</h3>
+                <div class="row gy-4 mb-5">
+                    <div class="col-lg-4 col-md-6">
+                        <div class="icon-box">
+                            <i class="bi bi-cash-coin mx-auto"></i>
+                            <h4>Free to Join</h4>
+                            <p>Registration is free for job seekers, with no barrier to getting started.</p>
                         </div>
                     </div>
-                    <div class="col-md-4 mb-4">
-                        <div class="testimonial-card">
-                            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80"
-                                alt="Michael Chen" class="testimonial-avatar">
-                            <h5>Michael Chen</h5>
-                            <p class="text-muted mb-3">CEO, GreenFuture Energy</p>
-                            <p>"As a startup, finding the right talent was challenging. The ecosystem connected us with
-                                passionate professionals who share our vision."</p>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="icon-box">
+                            <i class="bi bi-ladder mx-auto"></i>
+                            <h4>Jobs at Every Level</h4>
+                            <p>From entry-level roles to skilled and professional careers.</p>
                         </div>
                     </div>
-                    <div class="col-md-4 mb-4">
-                        <div class="testimonial-card">
-                            <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80"
-                                alt="Priya Sharma" class="testimonial-avatar">
-                            <h5>Priya Sharma</h5>
-                            <p class="text-muted mb-3">Senior Developer</p>
-                            <p>"Through the ecosystem, I found my dream job at a company that values work-life balance
-                                and professional growth. The process was smooth!"</p>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="icon-box">
+                            <i class="bi bi-heart mx-auto"></i>
+                            <h4>Dignity of Work</h4>
+                            <p>A community focused on sustainable livelihoods and meaningful employment.</p>
                         </div>
                     </div>
                 </div>
-            </div>
-        </section> -->
 
-        <!-- Partner Companies -->
-        <section class="section bg-light" data-aos="fade-up">
-            <div class="container">
-                <div class="row mb-5 text-center">
-                    <div class="col-lg-8 mx-auto">
-                        <h2 class="mb-3">Trusted by Leading Companies</h2>
-                        <p class="text-muted">Join these companies in building a better workforce</p>
-                    </div>
-                </div>
-                <div class="company-logo-grid">
-                    <img src="/img/clients/client-19.png" alt=" McDonald’s" class="company-logo">
-                    <img src="https://img-cdn.publive.online/fit-in/640x430/filters:format(webp)/afaqs/media/post_attachments/89d99faef1bc81b35c624b37af2a21c1111014612c1c67e814e62bd19df18333.png"
-                        alt="PVR INOX" class="company-logo">
-                    <img src="https://www.sbisecurities.in/fileserver/assets/images/logo.png" alt="SBI Securities"
-                        class="company-logo">
-                </div>
-            </div>
-        </section>
-
-        <!-- CTA Section -->
-        <section id="join-now" class="cta-section" data-aos="fade-up">
-            <div class="container">
-                <div class="row justify-content-center text-center">
-                    <div class="col-lg-8">
-                        <h2 class="mb-4">Ready to Join Our Talent Ecosystem?</h2>
-                        <p class="mb-4">Start creating opportunities and building meaningful connections today. Whether
-                            you're looking to hire talent or find your next opportunity, our ecosystem is here to
-                            support you.</p>
-                        <div class="mt-4">
-                            <a href="https://login.rssi.in/recruiters/"
-                                class="btn btn-ecosystem-primary btn-ecosystem me-3">
-                                <i class="bi bi-building me-2"></i>I'm a Recruiter
-                            </a>
-                            <a href="jobs" class="btn btn-ecosystem-outline btn-ecosystem me-3">
-                                <i class="bi bi-person-plus me-2"></i>Register Now
-                            </a>
-                            <a href="contact-us" class="btn btn-ecosystem-outline btn-ecosystem">
-                                <i class="bi bi-chat-dots me-2"></i>Contact Us
-                            </a>
+                <h3 class="te-sub">For Recruiters</h3>
+                <div class="row gy-4">
+                    <div class="col-lg-4 col-md-6">
+                        <div class="icon-box">
+                            <i class="bi bi-people mx-auto"></i>
+                            <h4>Quality Talent</h4>
+                            <p>Connect with committed candidates actively seeking opportunities.</p>
                         </div>
-                        <p class="mt-4 small opacity-75">Already have an account? <a
-                                href="https://login.rssi.in/recruiters/" class="text-white fw-bold">Login
-                                here</a></p>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="icon-box">
+                            <i class="bi bi-shield-check mx-auto"></i>
+                            <h4>Verified Profiles</h4>
+                            <p>Verification processes help ensure authenticity in every connection.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="icon-box">
+                            <i class="bi bi-hand-thumbs-up mx-auto"></i>
+                            <h4>Social Impact</h4>
+                            <p>Create meaningful employment and contribute to community development through hiring.</p>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- FAQ Section -->
-        <section class="section" data-aos="fade-up">
+        <!-- ======= Partners ======= -->
+        <section>
             <div class="container">
-                <div class="row mb-5 text-center">
-                    <div class="col-lg-8 mx-auto">
-                        <h2 class="mb-3">Frequently Asked Questions</h2>
-                        <p class="text-muted">Get answers to common questions about our ecosystem</p>
+                <div class="te-head">
+                    <h2>Trusted by Leading Companies</h2>
+                    <p>Join these companies in building a better workforce.</p>
+                </div>
+                <div class="te-logos">
+                    <div class="te-logo"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/McDonald%27s_Golden_Arches.svg/960px-McDonald%27s_Golden_Arches.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail" alt="McDonald's"></div>
+                    <div class="te-logo"><img
+                            src="https://img-cdn.publive.online/fit-in/640x430/filters:format(webp)/afaqs/media/post_attachments/89d99faef1bc81b35c624b37af2a21c1111014612c1c67e814e62bd19df18333.png"
+                            alt="PVR INOX"></div>
+                    <div class="te-logo"><img src="https://www.sbisecurities.in/fileserver/assets/images/logo.png"
+                            alt="SBI Securities"></div>
+                            <div class="te-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/2/2d/Blue_Dart_logo_transparent.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original"
+                            alt="Blue Dart Express"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======= Final CTA ======= -->
+        <section id="join-now" class="pt-0">
+            <div class="container">
+                <div class="te-final">
+                    <h2>Ready to Join Our Talent Ecosystem?</h2>
+                    <p>Whether you want to hire talent or find your next opportunity, start here.</p>
+                    <div class="te-btns">
+                        <a href="/jobs" class="te-wbtn"><i class="bi bi-person-workspace"></i> Find a Job</a>
+                        <a href="https://login.rssi.in/recruiters/" class="te-wbtn ghost"><i class="bi bi-building"></i>
+                            I'm a Recruiter</a>
+                        <a href="/contact-us" class="te-wbtn ghost"><i class="bi bi-chat-dots"></i> Contact Us</a>
                     </div>
+                    <small>Already a recruiter? <a href="https://login.rssi.in/recruiters/">Login here</a></small>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======= FAQ ======= -->
+        <section class="section-bg te-faq">
+            <div class="container">
+                <div class="te-head">
+                    <h2>Frequently Asked Questions</h2>
+                    <p>Quick answers for candidates and recruiters.</p>
                 </div>
                 <div class="row">
                     <div class="col-lg-8 mx-auto">
                         <div class="accordion" id="faqAccordion">
                             <div class="accordion-item">
-                                <h2 class="accordion-header">
+                                <h3 class="accordion-header">
                                     <button class="accordion-button" type="button" data-bs-toggle="collapse"
                                         data-bs-target="#faq1">
-                                        How is the Talent Ecosystem different from traditional job portals?
+                                        I'm a job seeker. Where do I start?
                                     </button>
-                                </h2>
+                                </h3>
                                 <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
-                                    <div class="accordion-body">
-                                        Our ecosystem focuses on community building, long-term relationships, and social
-                                        impact. We go beyond just matching resumes to jobs by creating meaningful
-                                        connections, providing ongoing support, and fostering a community of
-                                        change-makers.
-                                    </div>
+                                    <div class="accordion-body">Go to our <a href="/jobs">jobs page</a> to browse
+                                        current openings and apply to the roles that match your skills.</div>
                                 </div>
                             </div>
                             <div class="accordion-item">
-                                <h2 class="accordion-header">
+                                <h3 class="accordion-header">
                                     <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
                                         data-bs-target="#faq2">
-                                        Is there a cost to join the ecosystem?
+                                        I'm an employer. How do I post jobs?
                                     </button>
-                                </h2>
+                                </h3>
                                 <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-                                    <div class="accordion-body">
-                                        Registration is free for both job seekers and employers. We offer premium
-                                        features for companies looking for advanced recruitment tools and analytics, but
-                                        the core ecosystem benefits are available to all members.
-                                    </div>
+                                    <div class="accordion-body">Register or log in through the <a
+                                            href="https://login.rssi.in/recruiters/">Recruiter Portal</a>. Recruiters
+                                        can post multiple job openings and manage applications from there.</div>
                                 </div>
                             </div>
                             <div class="accordion-item">
-                                <h2 class="accordion-header">
+                                <h3 class="accordion-header">
                                     <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
                                         data-bs-target="#faq3">
-                                        How are candidates verified?
+                                        Is there a cost to join the ecosystem?
                                     </button>
-                                </h2>
+                                </h3>
                                 <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-                                    <div class="accordion-body">
-                                        We use a multi-step verification process including identity verification, skill
-                                        assessment, background checks (for premium roles), and reference validation to
-                                        ensure the quality and authenticity of our talent pool.
+                                    <div class="accordion-body">Registration is free for both job seekers and employers.
+                                        We offer premium features for companies looking for advanced recruitment tools
+                                        and analytics, but the core ecosystem benefits are available to all members.
                                     </div>
                                 </div>
                             </div>
                             <div class="accordion-item">
-                                <h2 class="accordion-header">
+                                <h3 class="accordion-header">
                                     <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
                                         data-bs-target="#faq4">
-                                        Can I post multiple job openings?
+                                        How is this different from traditional job portals?
                                     </button>
-                                </h2>
+                                </h3>
                                 <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-                                    <div class="accordion-body">
-                                        Yes! Recruiters can post unlimited job openings. Our system helps you manage
-                                        multiple positions efficiently with tools for tracking applications, scheduling
-                                        interviews, and communicating with candidates.
-                                    </div>
+                                    <div class="accordion-body">Our ecosystem focuses on community building, long-term
+                                        relationships and social impact. We go beyond matching resumes to jobs by
+                                        creating meaningful connections and ongoing support.</div>
                                 </div>
                             </div>
                         </div>
@@ -727,18 +843,12 @@
     <a href="#" class="scroll-top d-flex align-items-center justify-content-center"><i
             class="bi bi-arrow-up-short"></i></a>
 
-    <!--<div id="preloader"></div>-->
-
     <!-- Vendor JS Files -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4"
         crossorigin="anonymous"></script>
 
-    <!-- AOS Animation -->
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-
     <!-- Template Main JS File -->
-    <!-- Load jQuery -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="/js/main.js?v=8.0.0"></script>
 
@@ -748,13 +858,6 @@
         glowCookies.start('en', {
             analytics: 'G-S25QWTFJ2S',
             policyLink: 'disclaimer'
-        });
-
-        // Initialize AOS
-        AOS.init({
-            duration: 1000,
-            once: true,
-            offset: 100
         });
     </script>
 
