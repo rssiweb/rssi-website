@@ -219,9 +219,44 @@
             opacity: 0.75;
             background-color: #fafafa;
         }
+
+        /* Talent pool CTA */
+        .talent-pool-cta {
+            background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .talent-pool-cta h4 {
+            margin-bottom: 10px;
+        }
+
+        .talent-pool-cta p {
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        .invalid-feedback {
+            display: none;
+            color: #dc3545;
+            font-size: 0.875em;
+        }
+
+        .is-invalid {
+            border-color: #dc3545 !important;
+        }
+
+        .text-danger {
+            color: #dc3545 !important;
+        }
+
+        .text-warning {
+            color: #ffc107 !important;
+        }
     </style>
-
-
 </head>
 
 <body>
@@ -244,7 +279,6 @@
     <main id="main">
 
         <!-- ======= Breadcrumbs ======= -->
-        <!-- Replace your existing breadcrumbs div with this -->
         <div class="breadcrumbs">
             <div class="container">
                 <div class="d-flex justify-content-between align-items-center">
@@ -257,6 +291,20 @@
 
         <section class="sample-page">
             <div class="container" data-aos="fade-up">
+
+                <!-- Talent Pool CTA -->
+                <div class="talent-pool-cta">
+                    <h4><i class="bi bi-people-fill"></i> Didn't find a matching job?</h4>
+                    <p>Join our talent pool and we'll connect you with future opportunities that match your skills.</p>
+                    <div class="d-flex flex-wrap gap-2 justify-content-center">
+                        <button class="btn btn-light btn-lg" data-bs-toggle="modal" data-bs-target="#talentPoolModal">
+                            <i class="bi bi-person-plus-fill"></i> Register in Talent Pool
+                        </button>
+                        <a id="candidateLoginLink" href="#" class="btn btn-outline-light btn-lg">
+                            <i class="bi bi-box-arrow-in-right"></i> Already registered? Log in
+                        </a>
+                    </div>
+                </div>
 
                 <!-- Filter Section -->
                 <div class="filter-section">
@@ -319,7 +367,10 @@
                 <div class="no-jobs" id="noJobsMessage" style="display: none;">
                     <i class="bi bi-briefcase" style="font-size: 3rem; color: #ddd;"></i>
                     <h4 class="mt-3">No jobs available</h4>
-                    <p>There are currently no job openings. Please check back later.</p>
+                    <p>There are currently no job openings matching your criteria. Please check back later.</p>
+                    <button class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#talentPoolModal">
+                        <i class="bi bi-person-plus-fill"></i> Join Talent Pool Instead
+                    </button>
                 </div>
 
             </div>
@@ -332,6 +383,148 @@
     <div id="footer"></div>
     <!-- End Footer -->
 
+    <!-- ======= Talent Pool Registration Modal ======= -->
+    <div class="modal fade" id="talentPoolModal" tabindex="-1" aria-labelledby="talentPoolModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="talentPoolModalLabel">
+                        <i class="bi bi-people-fill"></i> Join Our Talent Pool
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="talentPoolForm" enctype="multipart/form-data" onsubmit="handleTalentPoolSubmit(event)">
+                    <div class="modal-body">
+                        <p class="text-muted mb-3">
+                            Register your details below. We'll match you with suitable opportunities as they become
+                            available.
+                        </p>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="tpName" class="form-label">Full Name <span
+                                        class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="tpName" name="name" required
+                                    placeholder="Enter your full name">
+                            </div>
+
+                            <div class="col-md-3 mb-3">
+                                <label for="tpDob" class="form-label">Date of Birth <span
+                                        class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="tpDob" name="dob" required
+                                    onchange="calculateTalentPoolAge()">
+                                <small class="form-text text-muted">Age: <span id="tpCalculatedAge">--</span>
+                                    years</small>
+                                <div class="invalid-feedback" id="tpDobError"></div>
+                            </div>
+
+                            <div class="col-md-3 mb-3">
+                                <label for="tpEmail" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="tpEmail" name="email"
+                                    placeholder="you@example.com">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="tpContact" class="form-label">Contact Number <span
+                                        class="text-danger">*</span></label>
+                                <input type="tel" class="form-control" id="tpContact" name="contact" pattern="[0-9]{10}"
+                                    required placeholder="10-digit mobile number">
+                                <div class="invalid-feedback">Please enter a valid 10-digit contact number</div>
+                                <div class="form-text" id="tpContactHint"></div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="tpEducation" class="form-label">Education <span
+                                        class="text-danger">*</span></label>
+                                <select class="form-select" id="tpEducation" name="education" required>
+                                    <option value="" selected disabled>Loading education levels...</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="tpPassword" class="form-label">Password <span
+                                        class="text-danger">*</span></label>
+                                <input type="password" class="form-control" id="tpPassword" name="password"
+                                    minlength="8" required autocomplete="new-password">
+                                <div class="form-text">At least 8 characters. You'll need this to log in later.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="tpPasswordConfirm" class="form-label">Confirm Password <span
+                                        class="text-danger">*</span></label>
+                                <input type="password" class="form-control" id="tpPasswordConfirm"
+                                    name="password_confirm" minlength="8" required autocomplete="new-password">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="tpSkills" class="form-label">Skills / Experience</label>
+                                <input type="text" class="form-control" id="tpSkills" name="skills"
+                                    placeholder="e.g., Computer skills, driving, tailoring, etc.">
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="tpPreferences" class="form-label">Job Preferences</label>
+                                <input type="text" class="form-control" id="tpPreferences" name="preferences"
+                                    placeholder="e.g., Full-time, part-time, specific industry">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="tpAddress" class="form-label">Address</label>
+                            <textarea class="form-control" id="tpAddress" name="address" rows="3"
+                                placeholder="Enter your full address"></textarea>
+                        </div>
+
+                        <!-- Resume upload (optional) -->
+                        <div class="mb-3">
+                            <label class="form-label">Resume <small class="text-muted">(Optional, PDF only, max
+                                    5MB)</small></label>
+
+                            <div class="file-upload-area" id="tpResumeDropArea">
+                                <i class="bi bi-cloud-arrow-up" style="font-size: 2rem; color: #6c757d;"></i>
+                                <p class="mb-1 mt-2">Click to upload or drag &amp; drop your resume</p>
+                                <small class="text-muted">PDF only, up to 5MB</small>
+                                <input type="file" id="tpResumeFile" name="resume" accept="application/pdf"
+                                    style="display: none;">
+                            </div>
+
+                            <div class="file-preview" id="tpResumePreview">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <i class="bi bi-file-earmark-pdf text-danger me-2"></i>
+                                        <span id="tpResumeName" class="fw-semibold"></span>
+                                        <span class="file-size ms-2" id="tpResumeSize"></span>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" id="tpRemoveResume">
+                                        <i class="bi bi-x-lg"></i> Remove
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="invalid-feedback" id="tpResumeError"></div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary" id="talentPoolSubmitBtn" disabled>
+                            <span class="submit-text">Submit Registration</span>
+                            <span class="loading-spinner" style="display: none;">
+                                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                Submitting...
+                            </span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <a href="#" class="scroll-top d-flex align-items-center justify-content-center"><i
             class="bi bi-arrow-up-short"></i></a>
 
@@ -340,13 +533,11 @@
         integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4"
         crossorigin="anonymous"></script>
 
-    <!-- Template Main JS File -->
     <!-- Load jQuery -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="/js/main.js?v=8.0.0"></script>
 
     <script src="https://cdn.jsdelivr.net/gh/manucaralmo/GlowCookies@3.0.1/src/glowCookies.min.js"></script>
-    <!-- Glow Cookies v3.0.1 -->
     <script>
         glowCookies.start('en', {
             analytics: 'G-S25QWTFJ2S',
@@ -356,26 +547,142 @@
 
     <!-- Job Listing Script -->
     <script>
-        // API endpoint configuration
+        // API endpoint configuration — all PHP endpoints live in /job-api/
         const API_BASE = window.location.hostname === 'localhost'
             ? 'http://localhost:8082/job-api/'
             : 'https://login.rssi.in/job-api/';
 
+        // Prefix for candidate pages — all served from the same /job-api/ folder
+        const CANDIDATE_BASE = API_BASE;
+
         let currentJobId = null;
         let currentJobTitle = null;
 
-        // Load jobs on page load
-        $(document).ready(function () {
-            loadJobs();
+        // Keep the original modal HTML so we can restore it after a duplicate-warning view
+        let originalModalBodyHtml = '';
 
-            // Add event listeners for filter changes
+        $(document).ready(function () {
+            $('#candidateLoginLink').attr('href', CANDIDATE_BASE + 'candidate_login.php');
+            originalModalBodyHtml = document.querySelector('#talentPoolModal .modal-body').innerHTML;
+
+            loadJobs();
+            loadTalentPoolEducationDropdown();
+            setupTalentPoolResumeUpload();
+            setupTalentPoolContactCheck();
+
+            // Filter changes
             $('#searchJob, #jobType, #sortBy').on('keyup change', function (e) {
                 if (e.type === 'keyup' && e.key === 'Enter') {
                     loadJobs();
                 }
             });
+
+            // Reload education dropdown each time the modal opens (in case first load failed)
+            $('#talentPoolModal').on('shown.bs.modal', function () {
+                const dropdown = document.getElementById('tpEducation');
+                if (dropdown && dropdown.options.length <= 1) {
+                    loadTalentPoolEducationDropdown();
+                }
+            });
+
+            // Reset the modal on close
+            $('#talentPoolModal').on('hidden.bs.modal', function () {
+                // Restore original body (in case we replaced it with the "already registered" panel)
+                document.querySelector('#talentPoolModal .modal-body').innerHTML = originalModalBodyHtml;
+
+                // Re-bind the file input and contact blur after the DOM was replaced
+                setupTalentPoolResumeUpload();
+                setupTalentPoolContactCheck();
+                loadTalentPoolEducationDropdown();
+
+                const submitBtn = document.getElementById('talentPoolSubmitBtn');
+                submitBtn.disabled = false;
+                submitBtn.querySelector('.submit-text').style.display = 'inline';
+                submitBtn.querySelector('.loading-spinner').style.display = 'none';
+            });
         });
 
+        // ============================================================
+        // TALENT POOL — duplicate check on contact blur
+        // ============================================================
+        let contactVerified = false;
+
+        function setSubmitEnabled(enabled) {
+            contactVerified = enabled;
+            const btn = document.getElementById('talentPoolSubmitBtn');
+            if (btn) btn.disabled = !enabled;
+        }
+
+        function setupTalentPoolContactCheck() {
+            const input = document.getElementById('tpContact');
+            const hint = document.getElementById('tpContactHint');
+            if (!input) return;
+
+            let timer = null;
+
+            function showHint(html, cls) {
+                hint.innerHTML = html;
+                hint.classList.remove('text-danger', 'text-success', 'text-muted');
+                if (cls) hint.classList.add(cls);
+            }
+
+            function runCheck() {
+                const val = (input.value || '').replace(/[^0-9]/g, '');
+                input.value = val;
+                setSubmitEnabled(false);
+
+                if (!val) { showHint('', null); return; }
+                if (!/^\d{10}$/.test(val)) {
+                    showHint('Please enter a valid 10-digit number.', 'text-danger');
+                    return;
+                }
+
+                showHint('Checking number...', 'text-muted');
+
+                $.getJSON(API_BASE + 'check_contact_exists.php', { contact: val })
+                    .done(function (r) {
+                        if (input.value !== val) return;   // user changed the number meanwhile
+
+                        if (r && r.exists) {
+                            showHint(
+                                'This number is already registered. ' +
+                                '<a href="' + CANDIDATE_BASE + 'candidate_login.php">Log in here</a> to update your profile.',
+                                'text-danger'
+                            );
+                            setSubmitEnabled(false);
+                        } else if (r && r.valid === false) {
+                            showHint('Please enter a valid 10-digit number.', 'text-danger');
+                            setSubmitEnabled(false);
+                        } else {
+                            showHint('<i class="bi bi-check-circle"></i> Number verified. You can continue.', 'text-success');
+                            setSubmitEnabled(true);
+                        }
+                    })
+                    .fail(function () {
+                        if (input.value !== val) return;
+                        showHint('Could not verify the number. Please try again.', 'text-danger');
+                        setSubmitEnabled(false);
+                    });
+            }
+
+            // Any edit invalidates the previous check; auto-check once 10 digits are typed
+            input.addEventListener('input', function () {
+                clearTimeout(timer);
+                setSubmitEnabled(false);
+                showHint('', null);
+                const digits = (input.value || '').replace(/[^0-9]/g, '');
+                if (digits.length === 10) timer = setTimeout(runCheck, 300);
+            });
+
+            input.addEventListener('blur', function () {
+                clearTimeout(timer);
+                runCheck();
+            });
+        }
+
+        // ============================================================
+        // JOB LISTING
+        // ============================================================
         function loadJobs() {
             $('#loadingSpinner').show();
             $('#jobsContainer').empty();
@@ -408,6 +715,9 @@
                         <i class="bi bi-exclamation-triangle" style="font-size: 3rem; color: #ffc107;"></i>
                         <h4 class="mt-3">Unable to load jobs</h4>
                         <p>There was an error loading job listings. Please try again later.</p>
+                        <button class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#talentPoolModal">
+                            <i class="bi bi-person-plus-fill"></i> Join Talent Pool Instead
+                        </button>
                     `);
                 }
             });
@@ -418,61 +728,57 @@
             container.empty();
 
             jobs.forEach(job => {
-                // Determine if the job has expired
                 const isExpired = job.apply_by
                     ? (new Date(job.apply_by) < new Date(new Date().toDateString()))
                     : false;
 
                 const applyButton = isExpired
                     ? `<button class="btn btn-secondary btn-sm" disabled>
-               <i class="bi bi-x-circle"></i> Expired
-           </button>`
+                           <i class="bi bi-x-circle"></i> Expired
+                       </button>`
                     : `<button class="btn btn-success btn-sm apply-job-btn"
-                   data-job-id="${job.id}"
-                   data-job-title="${escapeHtml(job.job_title)}">
-               <i class="bi bi-send-check"></i> Apply Now
-           </button>`;
+                           data-job-id="${job.id}"
+                           data-job-title="${escapeHtml(job.job_title)}">
+                           <i class="bi bi-send-check"></i> Apply Now
+                       </button>`;
 
                 const jobCard = `
-        <div class="col-lg-6">
-            <div class="job-card${isExpired ? ' expired-job' : ''}">
-                <h5>${escapeHtml(job.job_title)}</h5>
-                <div class="company-name">
-                    <i class="bi bi-building"></i> ${escapeHtml(job.company_name)}
-                </div>
-                <div class="job-location">
-                    <i class="bi bi-geo-alt"></i> ${escapeHtml(job.location)}
-                </div>
-                <div class="job-type">
-                    <i class="bi bi-briefcase"></i> ${formatJobType(job.job_type)}
-                </div>
-                ${job.salary ? `<div class="job-salary">
-                    <i class="bi bi-cash"></i> ₹${formatNumber(job.salary)}
-                </div>` : ''}
-                <div class="apply-by">
-                    <i class="bi bi-calendar-check"></i> Apply by: ${formatDate(job.apply_by)}
-                    ${isExpired ? '<span class="badge bg-danger ms-2">Expired</span>' : ''}
-                </div>
-                <div class="job-description">
-                    ${escapeHtml(truncateText(job.job_description, 200))}
-                </div>
-                <div class="action-buttons">
-                    <button class="btn btn-outline-primary btn-sm" onclick="viewJobDetails(${job.id})">
-                        <i class="bi bi-eye"></i> View Details
-                    </button>
-                    ${applyButton}
-                </div>
-            </div>
-        </div>
-    `;
+                    <div class="col-lg-6">
+                        <div class="job-card${isExpired ? ' expired-job' : ''}">
+                            <h5>${escapeHtml(job.job_title)}</h5>
+                            <div class="company-name">
+                                <i class="bi bi-building"></i> ${escapeHtml(job.company_name)}
+                            </div>
+                            <div class="job-location">
+                                <i class="bi bi-geo-alt"></i> ${escapeHtml(job.location)}
+                            </div>
+                            <div class="job-type">
+                                <i class="bi bi-briefcase"></i> ${formatJobType(job.job_type)}
+                            </div>
+                            ${job.salary ? `<div class="job-salary">
+                                <i class="bi bi-cash"></i> ₹${formatNumber(job.salary)}
+                            </div>` : ''}
+                            <div class="apply-by">
+                                <i class="bi bi-calendar-check"></i> Apply by: ${formatDate(job.apply_by)}
+                                ${isExpired ? '<span class="badge bg-danger ms-2">Expired</span>' : ''}
+                            </div>
+                            <div class="job-description">
+                                ${escapeHtml(truncateText(job.job_description, 200))}
+                            </div>
+                            <div class="action-buttons">
+                                <button class="btn btn-outline-primary btn-sm" onclick="viewJobDetails(${job.id})">
+                                    <i class="bi bi-eye"></i> View Details
+                                </button>
+                                ${applyButton}
+                            </div>
+                        </div>
+                    </div>
+                `;
                 container.append(jobCard);
             });
 
-            // Add click event to all Apply Now buttons
             $('.apply-job-btn').on('click', function () {
-                const jobId = $(this).data('job-id');
-                const jobTitle = $(this).data('job-title');
-                applyForJob(jobId, jobTitle);
+                applyForJob($(this).data('job-id'), $(this).data('job-title'));
             });
         }
 
@@ -483,15 +789,14 @@
         function applyForJob(jobId, jobTitle) {
             currentJobId = jobId;
             currentJobTitle = jobTitle;
-
-            // Store job info
             localStorage.setItem('currentJobId', jobId);
             localStorage.setItem('currentJobTitle', jobTitle);
-
-            // Show phone input modal
             showPhoneInputModal(jobTitle);
         }
 
+        // ============================================================
+        // JOB APPLICATION FLOW (unchanged from your existing code)
+        // ============================================================
         function showPhoneInputModal(jobTitle) {
             const modalHtml = `
                 <div class="modal fade" id="phoneInputModal" tabindex="-1" data-bs-backdrop="static">
@@ -505,8 +810,8 @@
                                 <p class="text-muted mb-3">Enter your phone number to continue</p>
                                 <div class="mb-3">
                                     <label for="phoneInput" class="form-label">Phone Number *</label>
-                                    <input type="tel" class="form-control" id="phoneInput" 
-                                           placeholder="Enter 10-digit phone number" 
+                                    <input type="tel" class="form-control" id="phoneInput"
+                                           placeholder="Enter 10-digit phone number"
                                            pattern="[0-9]{10}" required>
                                     <div class="form-text">We'll send application updates to this number</div>
                                 </div>
@@ -522,17 +827,12 @@
                 </div>
             `;
 
-            // Remove existing modal if any
             $('#phoneInputModal').remove();
-
-            // Add modal to DOM
             $('body').append(modalHtml);
 
-            // Show the modal
             const modal = new bootstrap.Modal(document.getElementById('phoneInputModal'));
             modal.show();
 
-            // Remove modal from DOM when hidden
             $('#phoneInputModal').on('hidden.bs.modal', function () {
                 $(this).remove();
             });
@@ -543,28 +843,14 @@
             const phone = phoneInput.val().trim();
             const submitBtn = $('#submitPhoneBtn');
 
-            // Validate phone
-            if (!phone) {
-                phoneInput.addClass('is-invalid');
-                return;
-            }
+            if (!phone) { phoneInput.addClass('is-invalid'); return; }
+            if (!/^\d{10}$/.test(phone)) { phoneInput.addClass('is-invalid'); return; }
 
-            if (!/^\d{10}$/.test(phone)) {
-                phoneInput.addClass('is-invalid');
-                return;
-            }
-
-            // Disable button and show loading
             submitBtn.prop('disabled', true);
             submitBtn.addClass('btn-loading');
 
-            // Show global loading
             showGlobalLoading('Verifying phone number...', 'Please wait');
-
-            // Store phone in localStorage for future use
             localStorage.setItem('userPhone', phone);
-
-            // Check if user exists
             checkUserExists(phone, currentJobId);
         }
 
@@ -572,38 +858,27 @@
             $.ajax({
                 url: API_BASE + 'check_applicant.php',
                 type: 'POST',
-                data: {
-                    phone: phone,
-                    job_id: jobId
-                },
+                data: { phone: phone, job_id: jobId },
                 dataType: 'json',
                 success: function (response) {
                     hideGlobalLoading();
 
-                    // CHECK IF USER HAS ALREADY APPLIED FOR THIS JOB
                     if (response.message && response.message.includes('already applied')) {
-                        // Reset phone modal button
                         $('#submitPhoneBtn').prop('disabled', false).removeClass('btn-loading');
-                        // Close phone modal
                         $('#phoneInputModal').modal('hide');
-                        // Show alert
                         alert(response.message || 'You have already applied for this job.');
                         return;
                     }
 
                     if (response.success) {
                         if (response.exists) {
-                            // Close phone modal
                             $('#phoneInputModal').modal('hide');
-
-                            // Show confirmation for existing user
                             if (confirm(`Welcome back ${response.name}! Apply for "${currentJobTitle}"?`)) {
                                 submitApplication(response.applicant_id, jobId, phone);
                             } else {
                                 resetApplicationProcess();
                             }
                         } else {
-                            // NEW USER - Load registration form via API
                             $('#phoneInputModal').modal('hide');
                             loadRegistrationForm(phone, jobId);
                         }
@@ -621,33 +896,22 @@
         }
 
         function loadRegistrationForm(phone, jobId) {
-            // Show global loading while fetching form
             showGlobalLoading('Loading application form...', 'Please wait');
 
             $.ajax({
                 url: API_BASE + 'get_registration_form.php',
                 type: 'GET',
-                data: {
-                    phone: phone,
-                    job_id: jobId,
-                    job_title: currentJobTitle
-                },
+                data: { phone: phone, job_id: jobId, job_title: currentJobTitle },
                 success: function (html) {
                     hideGlobalLoading();
-
-                    // Add the loaded form to DOM
                     $('body').append(html);
-
-                    // Initialize the modal
                     const modal = new bootstrap.Modal(document.getElementById('registrationModal'));
                     modal.show();
 
-                    // Set up form submission
                     $('#submitApplicationBtn').off('click').on('click', function () {
                         submitNewApplicationFromModal(phone, jobId);
                     });
 
-                    // Handle drag and drop for file upload
                     setupFileUpload();
                 },
                 error: function () {
@@ -665,22 +929,15 @@
             const fileName = $('#fileName');
             const fileSize = $('#fileSize');
 
-            // Click on drop area triggers file input
             dropArea.on('click', function (e) {
-                if (!$(e.target).is('button')) {
-                    fileInput.click();
-                }
+                if (!$(e.target).is('button')) fileInput.click();
             });
 
-            // Handle file selection
             fileInput.on('change', function (e) {
                 const file = e.target.files[0];
-                if (file) {
-                    displayFilePreview(file);
-                }
+                if (file) displayFilePreview(file);
             });
 
-            // Drag and drop events
             dropArea.on('dragover', function (e) {
                 e.preventDefault();
                 dropArea.addClass('dragover');
@@ -693,7 +950,6 @@
             dropArea.on('drop', function (e) {
                 e.preventDefault();
                 dropArea.removeClass('dragover');
-
                 const file = e.originalEvent.dataTransfer.files[0];
                 if (file && file.type === 'application/pdf') {
                     fileInput[0].files = e.originalEvent.dataTransfer.files;
@@ -708,18 +964,15 @@
                     alert('Please upload a PDF file only.');
                     return;
                 }
-
-                if (file.size > 5 * 1024 * 1024) { // 5MB limit
+                if (file.size > 5 * 1024 * 1024) {
                     alert('File size should be less than 5MB.');
                     return;
                 }
-
                 fileName.text(file.name);
                 fileSize.text(formatFileSize(file.size));
                 filePreview.addClass('show');
             }
 
-            // Remove file
             $(document).on('click', '#removeFile', function () {
                 fileInput.val('');
                 filePreview.removeClass('show');
@@ -728,24 +981,24 @@
 
         function submitNewApplicationFromModal(phone, jobId) {
             const form = $('#registrationForm');
-            const submitBtn = $('#submitApplicationBtn');
+            const submitBtn = document.getElementById('talentPoolSubmitBtn');
+            submitBtn.style.display = '';                       // show it again if the duplicate panel hid it
+            submitBtn.disabled = true;                          // must verify the number again
+            submitBtn.querySelector('.submit-text').style.display = 'inline';
+            submitBtn.querySelector('.loading-spinner').style.display = 'none';
+            contactVerified = false;
             const cancelBtn = $('#cancelBtn');
 
-            // Validate form
             if (!form[0].checkValidity()) {
                 form[0].reportValidity();
                 return;
             }
 
-            // Disable buttons and show loading
             submitBtn.prop('disabled', true);
             submitBtn.addClass('btn-loading');
             cancelBtn.prop('disabled', true);
 
-            // Get form data
             const formData = new FormData(form[0]);
-
-            // Show global loading
             showGlobalLoading('Submitting application...', 'Please wait');
 
             $.ajax({
@@ -757,13 +1010,9 @@
                 dataType: 'json',
                 success: function (response) {
                     hideGlobalLoading();
-
                     if (response.success) {
-                        // Close modal
                         $('#registrationModal').modal('hide');
-                        // Show simple alert
                         alert('Application submitted successfully!');
-                        // Reload page
                         window.location.reload();
                     } else {
                         submitBtn.prop('disabled', false);
@@ -783,24 +1032,17 @@
         }
 
         function submitApplication(applicantId, jobId, phone) {
-            // Show global loading
             showGlobalLoading('Submitting application...', 'Please wait');
 
             $.ajax({
                 url: API_BASE + 'submit_existing_application.php',
                 type: 'POST',
-                data: {
-                    applicant_id: applicantId,
-                    job_id: jobId
-                },
+                data: { applicant_id: applicantId, job_id: jobId },
                 dataType: 'json',
                 success: function (response) {
                     hideGlobalLoading();
-
                     if (response.success) {
-                        // Show simple alert
                         alert('Application submitted successfully!');
-                        // Reload page
                         window.location.reload();
                     } else {
                         alert('Error: ' + (response.message || 'Failed to submit application.'));
@@ -816,31 +1058,287 @@
         }
 
         function resetApplicationProcess() {
-            // Reset phone modal button
             $('#submitPhoneBtn').prop('disabled', false).removeClass('btn-loading');
         }
 
-        function sendApplicationEmail(email, name, jobTitle, jobId) {
+        // ============================================================
+        // TALENT POOL REGISTRATION
+        // ============================================================
+
+        function loadTalentPoolEducationDropdown() {
+            const dropdown = document.getElementById('tpEducation');
+            if (!dropdown) return;
+
             $.ajax({
-                url: API_BASE + 'send_application_email.php',
-                type: 'POST',
-                data: {
-                    email: email,
-                    name: name,
-                    job_title: jobTitle,
-                    job_id: jobId
-                },
+                url: API_BASE + 'get_education_levels.php',
+                type: 'GET',
                 dataType: 'json',
                 success: function (response) {
-                    console.log('Application email sent:', response);
+                    if (response.success && response.data && response.data.length > 0) {
+                        dropdown.innerHTML = '<option value="" selected disabled>Select qualification</option>';
+                        response.data.forEach(education => {
+                            const option = document.createElement('option');
+                            option.value = education.id;
+                            option.textContent = education.name;
+                            dropdown.appendChild(option);
+                        });
+                    } else {
+                        dropdown.innerHTML = '<option value="" selected disabled>No education levels available</option>';
+                    }
                 },
                 error: function () {
-                    console.log('Failed to send application email');
+                    dropdown.innerHTML = '<option value="" selected disabled>Error loading education levels</option>';
                 }
             });
         }
 
+        function setupTalentPoolResumeUpload() {
+            const fileInput = document.getElementById('tpResumeFile');
+            const dropArea = document.getElementById('tpResumeDropArea');
+            const preview = document.getElementById('tpResumePreview');
+            const nameEl = document.getElementById('tpResumeName');
+            const sizeEl = document.getElementById('tpResumeSize');
+            const errorEl = document.getElementById('tpResumeError');
+            const removeBtn = document.getElementById('tpRemoveResume');
+
+            if (!fileInput || !dropArea) return;
+
+            dropArea.addEventListener('click', () => fileInput.click());
+
+            dropArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropArea.classList.add('dragover');
+            });
+            dropArea.addEventListener('dragleave', () => {
+                dropArea.classList.remove('dragover');
+            });
+            dropArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropArea.classList.remove('dragover');
+                const file = e.dataTransfer.files[0];
+                if (file) {
+                    fileInput.files = e.dataTransfer.files;
+                    handleTalentPoolResumeFile(file);
+                }
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) handleTalentPoolResumeFile(file);
+            });
+
+            removeBtn.addEventListener('click', () => {
+                fileInput.value = '';
+                preview.classList.remove('show');
+                errorEl.style.display = 'none';
+                errorEl.textContent = '';
+            });
+
+            function handleTalentPoolResumeFile(file) {
+                errorEl.style.display = 'none';
+                errorEl.textContent = '';
+
+                if (file.type !== 'application/pdf') {
+                    errorEl.textContent = 'Only PDF files are allowed.';
+                    errorEl.style.display = 'block';
+                    fileInput.value = '';
+                    preview.classList.remove('show');
+                    return;
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                    errorEl.textContent = 'File size must be less than 5MB.';
+                    errorEl.style.display = 'block';
+                    fileInput.value = '';
+                    preview.classList.remove('show');
+                    return;
+                }
+
+                nameEl.textContent = file.name;
+                sizeEl.textContent = formatFileSize(file.size);
+                preview.classList.add('show');
+            }
+        }
+
+        function calculateTalentPoolAge() {
+            const dobInput = document.getElementById('tpDob');
+            const ageSpan = document.getElementById('tpCalculatedAge');
+            const errorSpan = document.getElementById('tpDobError');
+
+            if (dobInput.value) {
+                const dob = new Date(dobInput.value);
+                const today = new Date();
+
+                if (isNaN(dob.getTime())) {
+                    ageSpan.innerHTML = `<span class="text-danger">Invalid date</span>`;
+                    errorSpan.textContent = 'Please enter a valid date';
+                    errorSpan.style.display = 'block';
+                    dobInput.classList.add('is-invalid');
+                    return false;
+                }
+
+                if (dob > today) {
+                    ageSpan.innerHTML = `<span class="text-danger">Future date not allowed</span>`;
+                    errorSpan.textContent = 'Date cannot be in the future';
+                    errorSpan.style.display = 'block';
+                    dobInput.classList.add('is-invalid');
+                    return false;
+                }
+
+                let age = today.getFullYear() - dob.getFullYear();
+                const monthDiff = today.getMonth() - dob.getMonth();
+                if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+                    age--;
+                }
+
+                if (age < 18) {
+                    ageSpan.innerHTML = `<span class="text-danger">${age} (Minimum 18 required)</span>`;
+                    errorSpan.textContent = 'Age must be at least 18 years';
+                    errorSpan.style.display = 'block';
+                    dobInput.classList.add('is-invalid');
+                    return false;
+                } else if (age > 65) {
+                    ageSpan.innerHTML = `<span class="text-warning">${age} (Maximum 65)</span>`;
+                    errorSpan.textContent = 'Age cannot be more than 65 years';
+                    errorSpan.style.display = 'block';
+                    dobInput.classList.add('is-invalid');
+                    return false;
+                } else {
+                    ageSpan.textContent = age;
+                    errorSpan.style.display = 'none';
+                    dobInput.classList.remove('is-invalid');
+                    return true;
+                }
+            } else {
+                ageSpan.textContent = '--';
+                errorSpan.style.display = 'none';
+                dobInput.classList.remove('is-invalid');
+                return false;
+            }
+        }
+
+        function handleTalentPoolSubmit(event) {
+            event.preventDefault();
+
+            if (!contactVerified) {
+                alert('Please enter a valid contact number that is not already registered.');
+                return false;
+            }
+
+            // Validate DOB
+            const dobValid = calculateTalentPoolAge();
+            if (!dobValid) {
+                alert('Please fix the Date of Birth error before submitting');
+                return false;
+            }
+
+            // Validate contact
+            const contact = document.getElementById('tpContact').value;
+            if (!/^\d{10}$/.test(contact)) {
+                document.getElementById('tpContact').classList.add('is-invalid');
+                alert('Contact number must be exactly 10 digits');
+                return false;
+            } else {
+                document.getElementById('tpContact').classList.remove('is-invalid');
+            }
+
+            // Validate education
+            const education = document.getElementById('tpEducation').value;
+            if (!education) {
+                alert('Please select educational qualification');
+                return false;
+            }
+
+            // Validate password
+            const pw = document.getElementById('tpPassword').value;
+            const pw2 = document.getElementById('tpPasswordConfirm').value;
+            if (pw.length < 8) { alert('Password must be at least 8 characters.'); return false; }
+            if (pw !== pw2) { alert('Passwords do not match.'); return false; }
+
+            // Validate resume (if chosen)
+            const resumeInput = document.getElementById('tpResumeFile');
+            if (resumeInput.files.length > 0) {
+                const f = resumeInput.files[0];
+                if (f.type !== 'application/pdf') {
+                    alert('Resume must be a PDF file.');
+                    return false;
+                }
+                if (f.size > 5 * 1024 * 1024) {
+                    alert('Resume must be less than 5MB.');
+                    return false;
+                }
+            }
+
+            const submitBtn = document.getElementById('talentPoolSubmitBtn');
+            const submitText = submitBtn.querySelector('.submit-text');
+            const loadingSpinner = submitBtn.querySelector('.loading-spinner');
+
+            submitText.style.display = 'none';
+            loadingSpinner.style.display = 'inline';
+            submitBtn.disabled = true;
+
+            const formData = new FormData(document.getElementById('talentPoolForm'));
+
+            showGlobalLoading('Submitting your registration...', 'Please wait');
+
+            $.ajax({
+                url: API_BASE + 'submit_talent_pool.php',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                dataType: 'json',
+                success: function (response) {
+                    hideGlobalLoading();
+                    submitText.style.display = 'inline';
+                    loadingSpinner.style.display = 'none';
+                    submitBtn.disabled = false;
+
+                    if (response.success) {
+                        $('#talentPoolModal').modal('hide');
+                        alert('Registered! Please note your mobile number and password — you will need them to log in and update your profile later.');
+                        return;
+                    }
+
+                    if (response.duplicate) {
+                        // Replace the modal body with an "already registered" notice + login link
+                        document.querySelector('#talentPoolModal .modal-body').innerHTML = `
+                            <div class="alert alert-warning mb-3">
+                                <h6 class="alert-heading">
+                                    <i class="bi bi-exclamation-triangle"></i> Already registered
+                                </h6>
+                                <p class="mb-2">This phone number is already registered in our Talent Pool.</p>
+                                <p class="mb-0 small text-muted">
+                                    Please log in using your registered mobile number and password to
+                                    access or update your profile.
+                                </p>
+                            </div>
+                            <div class="text-center">
+                                <a href="${CANDIDATE_BASE}candidate_login.php" class="btn btn-primary">
+                                    <i class="bi bi-box-arrow-in-right"></i> Go to Login
+                                </a>
+                            </div>
+                        `;
+                        document.getElementById('talentPoolSubmitBtn').style.display = 'none';
+                        return;
+                    }
+
+                    alert('Error: ' + (response.message || 'Failed to submit registration.'));
+                },
+                error: function () {
+                    hideGlobalLoading();
+                    submitText.style.display = 'inline';
+                    loadingSpinner.style.display = 'none';
+                    submitBtn.disabled = false;
+                    alert('Network error. Please try again.');
+                }
+            });
+
+            return false;
+        }
+
+        // ============================================================
         // Utility functions
+        // ============================================================
         function showGlobalLoading(title = 'Processing...', subtitle = 'Please wait') {
             $('#loadingOverlayText').text(title);
             $('#loadingOverlaySubtext').text(subtitle);
