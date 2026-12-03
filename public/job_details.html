@@ -312,9 +312,10 @@
                                     </div>
                                 </div>
                                 <div class="col-md-3 text-md-end position-relative">
+                                    <!-- Header button -->
                                     <button class="btn btn-success btn-lg" id="applyNowBtn"
                                         onclick="applyFromDetails()">
-                                        <i class="bi bi-send-check"></i> <span id="applyNowText">Apply Now</span>
+                                        <span id="applyNowText"><i class="bi bi-send-check"></i> Apply Now</span>
                                     </button>
                                 </div>
                             </div>
@@ -396,9 +397,10 @@
                             <div class="job-detail-card">
                                 <h5><i class="bi bi-lightning me-2"></i>Quick Apply</h5>
                                 <p>Ready to apply for this position?</p>
+                                <!-- Quick Apply button -->
                                 <button class="btn btn-success w-100 btn-lg" id="quickApplyBtn"
                                     onclick="applyFromDetails()">
-                                    <i class="bi bi-send-check me-2"></i><span id="quickApplyText">Apply Now</span>
+                                    <span id="quickApplyText"><i class="bi bi-send-check"></i> Apply Now</span>
                                 </button>
                                 <div class="text-center mt-3">
                                     <small class="text-muted">
@@ -476,6 +478,8 @@
                 dataType: 'json',
                 success: function (response) {
                     if (response.success && response.applied) {
+                        // Don't override the expired state
+                        if (applicationStatus === 'expired') return;
                         applicationStatus = 'applied';
                         updateButtonStates('applied', 'Applied Successfully!');
                     }
@@ -523,6 +527,11 @@
             document.title = `${job.job_title} - RSSI Jobs`;
             $('#pageTitle').text(job.job_title);
 
+            // Determine if the job has expired
+            const isExpired = job.apply_by
+                ? (job.apply_by.slice(0, 10) < new Date().toLocaleDateString('en-CA'))  // 'YYYY-MM-DD'
+                : false;
+
             // Header section
             $('#jobTitle').text(job.job_title);
             $('#companyName').text(job.company_name);
@@ -562,12 +571,21 @@
             // Company info
             $('#infoCompanyName').text(job.company_name);
             $('#recruiterName').text(job.recruiter_name || 'Not specified');
+
+            // Disable apply buttons if the job has expired
+            if (isExpired) {
+                applicationStatus = 'expired';
+                updateButtonStates('expired');
+            }
         }
 
         function applyFromDetails() {
             if (!currentJob) return;
 
-            // If already applied, show message
+            if (applicationStatus === 'expired') {
+                showToast('This job posting has expired. Applications are closed.', 'error');
+                return;
+            }
             if (applicationStatus === 'applied') {
                 showToast('You have already applied for this position!', 'info');
                 return;
@@ -627,8 +645,7 @@
             // Remove modal from DOM when hidden
             $('#phoneInputModal').on('hidden.bs.modal', function () {
                 $(this).remove();
-                // Only reset if not in applied state
-                if (applicationStatus !== 'applied') {
+                if (applicationStatus !== 'applied' && applicationStatus !== 'expired') {
                     resetButtonStates();
                 }
             });
@@ -935,22 +952,34 @@
                     quickText.html('<i class="bi bi-check-circle"></i> Applied');
                     break;
 
+                case 'expired':
+                    applyBtn.removeClass('btn-success btn-checking btn-applied').addClass('btn-secondary');
+                    quickBtn.removeClass('btn-success btn-checking btn-applied').addClass('btn-secondary');
+                    applyBtn.prop('disabled', true);
+                    quickBtn.prop('disabled', true);
+                    applyText.html('<i class="bi bi-x-circle"></i> Expired');
+                    quickText.html('<i class="bi bi-x-circle"></i> Expired');
+                    break;
+
                 case 'default':
                 default:
-                    applyBtn.removeClass('btn-checking btn-applied').addClass('btn-success');
-                    quickBtn.removeClass('btn-checking btn-applied').addClass('btn-success');
+                    applyBtn.removeClass('btn-checking btn-applied btn-secondary').addClass('btn-success');
+                    quickBtn.removeClass('btn-checking btn-applied btn-secondary').addClass('btn-success');
                     applyBtn.prop('disabled', false);
                     quickBtn.prop('disabled', false);
-                    applyText.text('Apply Now');
-                    quickText.text('Apply Now');
+                    applyText.html('<i class="bi bi-send-check"></i> Apply Now');
+                    quickText.html('<i class="bi bi-send-check"></i> Apply Now');
                     break;
             }
         }
 
         function resetButtonStates() {
-            if (applicationStatus !== 'applied') {
-                updateButtonStates('default');
+            if (applicationStatus === 'applied') return;
+            if (applicationStatus === 'expired') {
+                updateButtonStates('expired');
+                return;
             }
+            updateButtonStates('default');
         }
 
         function sendApplicationEmail(email, name, jobTitle, jobId) {

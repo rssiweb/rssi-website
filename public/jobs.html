@@ -214,6 +214,11 @@
             font-size: 0.85em;
             color: #6c757d;
         }
+
+        .expired-job {
+            opacity: 0.75;
+            background-color: #fafafa;
+        }
     </style>
 
 
@@ -413,39 +418,53 @@
             container.empty();
 
             jobs.forEach(job => {
+                // Determine if the job has expired
+                const isExpired = job.apply_by
+                    ? (new Date(job.apply_by) < new Date(new Date().toDateString()))
+                    : false;
+
+                const applyButton = isExpired
+                    ? `<button class="btn btn-secondary btn-sm" disabled>
+               <i class="bi bi-x-circle"></i> Expired
+           </button>`
+                    : `<button class="btn btn-success btn-sm apply-job-btn"
+                   data-job-id="${job.id}"
+                   data-job-title="${escapeHtml(job.job_title)}">
+               <i class="bi bi-send-check"></i> Apply Now
+           </button>`;
+
                 const jobCard = `
-                    <div class="col-lg-6">
-                        <div class="job-card">
-                            <h5>${escapeHtml(job.job_title)}</h5>
-                            <div class="company-name">
-                                <i class="bi bi-building"></i> ${escapeHtml(job.company_name)}
-                            </div>
-                            <div class="job-location">
-                                <i class="bi bi-geo-alt"></i> ${escapeHtml(job.location)}
-                            </div>
-                            <div class="job-type">
-                                <i class="bi bi-briefcase"></i> ${formatJobType(job.job_type)}
-                            </div>
-                            ${job.salary ? `<div class="job-salary">
-                                <i class="bi bi-cash"></i> ₹${formatNumber(job.salary)}
-                            </div>` : ''}
-                            <div class="apply-by">
-                                <i class="bi bi-calendar-check"></i> Apply by: ${formatDate(job.apply_by)}
-                            </div>
-                            <div class="job-description">
-                                ${escapeHtml(truncateText(job.job_description, 200))}
-                            </div>
-                            <div class="action-buttons">
-                                <button class="btn btn-outline-primary btn-sm" onclick="viewJobDetails(${job.id})">
-                                    <i class="bi bi-eye"></i> View Details
-                                </button>
-                                <button class="btn btn-success btn-sm apply-job-btn" data-job-id="${job.id}" data-job-title="${escapeHtml(job.job_title)}">
-                                    <i class="bi bi-send-check"></i> Apply Now
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                `;
+        <div class="col-lg-6">
+            <div class="job-card${isExpired ? ' expired-job' : ''}">
+                <h5>${escapeHtml(job.job_title)}</h5>
+                <div class="company-name">
+                    <i class="bi bi-building"></i> ${escapeHtml(job.company_name)}
+                </div>
+                <div class="job-location">
+                    <i class="bi bi-geo-alt"></i> ${escapeHtml(job.location)}
+                </div>
+                <div class="job-type">
+                    <i class="bi bi-briefcase"></i> ${formatJobType(job.job_type)}
+                </div>
+                ${job.salary ? `<div class="job-salary">
+                    <i class="bi bi-cash"></i> ₹${formatNumber(job.salary)}
+                </div>` : ''}
+                <div class="apply-by">
+                    <i class="bi bi-calendar-check"></i> Apply by: ${formatDate(job.apply_by)}
+                    ${isExpired ? '<span class="badge bg-danger ms-2">Expired</span>' : ''}
+                </div>
+                <div class="job-description">
+                    ${escapeHtml(truncateText(job.job_description, 200))}
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-outline-primary btn-sm" onclick="viewJobDetails(${job.id})">
+                        <i class="bi bi-eye"></i> View Details
+                    </button>
+                    ${applyButton}
+                </div>
+            </div>
+        </div>
+    `;
                 container.append(jobCard);
             });
 
