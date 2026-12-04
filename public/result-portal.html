@@ -289,62 +289,166 @@
                 return;
             }
 
+            const printedOn = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
             const printWindow = window.open('', '', 'height=900,width=800');
 
+            if (!printWindow) {
+                alert("Please allow pop-ups to print the result.");
+                return;
+            }
+
             printWindow.document.write(`
-        <html>
-            <head>
-                <title>Print Result</title>
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Result Statement - For Reference Only</title>
+    <style>
+        @page { size: A4; margin: 14mm 14mm 18mm 14mm; }
 
-                <style>
-                    /* BASIC RESET */
-                    * {
-                        font-family: Arial, sans-serif;
-                        color: black !important;
-                    }
+        * { box-sizing: border-box; }
 
-                    body {
-                        margin: 20px;
-                    }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 12px;
+            line-height: 1.45;
+            color: #000;
+            background: #fff;
+            margin: 0;
+        }
 
-                    /* TABLE STYLING */
-                    table {
-                        width: 100%;
-                        border-collapse: collapse;
-                        margin-bottom: 20px;
-                    }
+        /* ---------- Header ---------- */
+        .print-header {
+            text-align: center;
+            border-bottom: 2px solid #000;
+            padding-bottom: 8px;
+            margin-bottom: 14px;
+        }
+        .print-header .org   { font-size: 18px; font-weight: bold; letter-spacing: 1px; }
+        .print-header .title { font-size: 14px; font-weight: bold; margin-top: 4px; text-transform: uppercase; }
+        .print-header .note  {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 2px 10px;
+            border: 1px solid #000;
+            font-size: 10.5px;
+            font-weight: bold;
+            letter-spacing: .5px;
+        }
 
-                    table, th, td {
-                        border: 1px solid #000;
-                    }
+        /* ---------- Watermark (text only, very light = low ink) ---------- */
+        .watermark {
+            position: fixed;
+            top: 42%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 54px;
+            font-weight: bold;
+            white-space: nowrap;
+            color: #000;
+            opacity: 0.06;
+            z-index: 0;
+            pointer-events: none;
+        }
 
-                    th, td {
-                        padding: 8px;
-                        text-align: left;
-                    }
+        .content { position: relative; z-index: 1; }
 
-                    th {
-                        font-weight: bold;
-                        background: #f5f5f5 !important;
-                    }
+        /* ---------- Section panels ---------- */
+        .panel { margin-bottom: 14px; page-break-inside: avoid; }
+        .panel-heading {
+            border-bottom: 1px solid #000;
+            margin-bottom: 6px;
+        }
+        .panel-title {
+            margin: 0 0 3px 0;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
 
-                    /* REMOVE ANY COLOR BLOCKS */
-                    [style*="background"] {
-                        background: #f5f5f5 !important;
-                    }
+        /* Rows used for student info and summary (no Bootstrap in this window) */
+        .row { display: grid; gap: 6px 16px; }
+        .panel-info .row    { grid-template-columns: repeat(2, 1fr); }
+        .panel-success .row { grid-template-columns: repeat(4, 1fr); }
+        .panel-success .row > div {
+            border: 1px solid #000;
+            padding: 6px 8px;
+            text-align: center;
+        }
 
-                    @media print {
-                        .no-print { display: none !important; }
-                    }
-                </style>
-            </head>
-            <body>${resultContent}</body>
-        </html>
+        /* ---------- Marks table ---------- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #000;
+            padding: 5px 8px;
+            text-align: center;
+        }
+        th { font-weight: bold; border-bottom: 2px solid #000; }
+        th:first-child, td:first-child { text-align: left; }
+        tfoot td { font-weight: bold; border-top: 2px solid #000; }
+
+        /* Pass / Fail badge: outlined, no fill */
+        .label {
+            display: inline-block;
+            padding: 1px 12px;
+            border: 1.5px solid #000;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        /* Strip every colour fill from the app's markup */
+        [class*="bg-"], [style*="background"] { background: none !important; }
+        i, .glyphicon { display: none !important; }
+
+        .legend { font-size: 10.5px; margin-top: 4px; }
+
+        /* ---------- Footer ---------- */
+        .print-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            border-top: 1px solid #000;
+            padding-top: 4px;
+            font-size: 10px;
+            text-align: center;
+            background: #fff;
+            z-index: 2;
+        }
+        .spacer { height: 38px; }
+    </style>
+</head>
+<body>
+    <div class="watermark">NOT AN ORIGINAL MARKSHEET</div>
+
+    <div class="print-header">
+        <div class="org">RSSI NGO</div>
+        <div class="title">Result Statement</div>
+        <div class="note">FOR REFERENCE PURPOSES ONLY &ndash; NOT AN ORIGINAL MARKSHEET</div>
+    </div>
+
+    <div class="content">
+        ${resultContent}
+        <div class="legend">A = Absent</div>
+        <div class="spacer"></div>
+    </div>
+
+    <div class="print-footer">
+        This is a computer-generated copy for reference only and is not a valid marksheet or certificate.
+        For the original marksheet, please contact your Centre In-charge.<br>
+        Printed on: ${printedOn}
+    </div>
+</body>
+</html>
     `);
 
             printWindow.document.close();
 
-            // MUST wait a moment for HTML to fully build before printing
+            // Wait for the content to render before printing
             setTimeout(() => {
                 printWindow.focus();
                 printWindow.print();
