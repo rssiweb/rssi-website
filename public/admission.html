@@ -150,6 +150,65 @@
                                     </td>
                                 </tr>
 
+                                <!-- Aadhaar first: uploading the card fills in the fields below -->
+                                <tr>
+                                    <td>
+                                        <label for="aadhar-card">Aadhar Card
+                                            Available?:</label>
+                                    </td>
+                                    <td><select class="form-select" id="aadhar-card" name="aadhar-card" required>
+                                            <option value>--Select--</option>
+                                            <option value="Yes">Yes</option>
+                                            <option value="No">No</option>
+                                        </select>
+                                        <small id="aadhar-card-help" class="form-text text-muted">Please select
+                                            whether
+                                            you have an
+                                            Aadhar card or not.</small>
+
+                                    </td>
+                                </tr>
+
+
+                                <tr id="hidden-aadhar-card-upload" style="display: none;">
+                                    <td>
+                                        <label for="aadhar-card-upload">Upload
+                                            Aadhar
+                                            Card:</label>
+                                    </td>
+                                    <td><input type="file" class="form-control" id="aadhar-card-upload"
+                                            name="aadhar-card-upload" required onchange="previewAadharCard(event)">
+                                        <small id="aadhar-card-upload-help" class="form-text text-muted">Please
+                                            upload a scanned
+                                            copy of the Aadhar card (if
+                                            available).</small>
+                                        <div id="aadhar-card-preview-container" style="display: none;">
+                                            <!-- Initially hide the preview container -->
+                                            <!-- <label>Preview:</label> -->
+                                            <embed id="aadhar-card-preview" src="#" type="application/pdf"
+                                                style="max-width: 200px; max-height: 200px;">
+                                            <!-- Use 'embed' for PDF preview -->
+                                            <img id="aadhar-card-image-preview" src="#" alt="Uploaded Aadhar Card"
+                                                style="max-width: 200px; max-height: 200px;">
+                                            <!-- Use 'img' for image preview -->
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr id="hidden-panel" style="display: none;">
+                                    <td>
+                                        <label for="aadhar-number">Aadhar of the
+                                            Student:</label>
+                                    </td>
+                                    <td><input type="text" class="form-control" id="aadhar-number" name="aadhar-number"
+                                            placeholder="Enter Aadhar number" required>
+                                        <small id="aadhar-number-help" class="form-text text-muted">Please
+                                            enter
+                                            the
+                                            Aadhar number
+                                            of the student.</small>
+                                    </td>
+                                </tr>
+
                                 <tr>
                                     <td>
 
@@ -214,63 +273,6 @@
                                             <!-- Initially hide the preview container -->
                                             <img id="photo-preview" src="#" alt="Uploaded Photo"
                                                 style="max-width: 200px; max-height: 200px;">
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <label for="aadhar-card">Aadhar Card
-                                            Available?:</label>
-                                    </td>
-                                    <td><select class="form-select" id="aadhar-card" name="aadhar-card" required>
-                                            <option value>--Select--</option>
-                                            <option value="Yes">Yes</option>
-                                            <option value="No">No</option>
-                                        </select>
-                                        <small id="aadhar-card-help" class="form-text text-muted">Please select
-                                            whether
-                                            you have an
-                                            Aadhar card or not.</small>
-
-                                    </td>
-                                </tr>
-
-
-                                <tr id="hidden-panel" style="display: none;">
-                                    <td>
-                                        <label for="aadhar-number">Aadhar of the
-                                            Student:</label>
-                                    </td>
-                                    <td><input type="text" class="form-control" id="aadhar-number" name="aadhar-number"
-                                            placeholder="Enter Aadhar number" required>
-                                        <small id="aadhar-number-help" class="form-text text-muted">Please
-                                            enter
-                                            the
-                                            Aadhar number
-                                            of the student.</small>
-                                    </td>
-                                </tr>
-                                <tr id="hidden-aadhar-card-upload" style="display: none;">
-                                    <td>
-                                        <label for="aadhar-card-upload">Upload
-                                            Aadhar
-                                            Card:</label>
-                                    </td>
-                                    <td><input type="file" class="form-control" id="aadhar-card-upload"
-                                            name="aadhar-card-upload" required onchange="previewAadharCard(event)">
-                                        <small id="aadhar-card-upload-help" class="form-text text-muted">Please
-                                            upload a scanned
-                                            copy of the Aadhar card (if
-                                            available).</small>
-                                        <div id="aadhar-card-preview-container" style="display: none;">
-                                            <!-- Initially hide the preview container -->
-                                            <!-- <label>Preview:</label> -->
-                                            <embed id="aadhar-card-preview" src="#" type="application/pdf"
-                                                style="max-width: 200px; max-height: 200px;">
-                                            <!-- Use 'embed' for PDF preview -->
-                                            <img id="aadhar-card-image-preview" src="#" alt="Uploaded Aadhar Card"
-                                                style="max-width: 200px; max-height: 200px;">
-                                            <!-- Use 'img' for image preview -->
                                         </div>
                                     </td>
                                 </tr>
@@ -824,6 +826,8 @@
     <!-- Load jQuery -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="/js/main.js?v=8.0.0"></script>
+    <!-- Aadhaar card reading + "Use phone" uploads -->
+    <script src="/js/admission-scan.js?v=1.0.0"></script>
     <script>
         const aadharDropdown = document.getElementById('aadhar-card');
         const hiddenPanel = document.getElementById('hidden-panel');
@@ -2024,4 +2028,4 @@
 
 </body>
 
-</html>
+</html>
