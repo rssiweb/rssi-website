@@ -241,6 +241,13 @@ function finish(body) {
     }
     for (const t of body.querySelectorAll('table')) { const box = h('div.scroll', { tabindex: 0 }); t.replaceWith(box); box.append(t); }
     for (const a of body.querySelectorAll('a[target]')) a.rel = 'noopener';
+    for (const i of body.querySelectorAll('.rb-img img')) {
+        if (!i.style.width) continue; // the writer's own size
+        const box = i.closest('.rb-img');
+        box.classList.add('rb-sized');
+        box.style.setProperty('--w', i.style.width);
+        i.style.width = '';
+    }
     for (const i of body.querySelectorAll('img')) {
         i.loading = 'lazy';
         if (!i.closest('a')) i.onclick = () => {

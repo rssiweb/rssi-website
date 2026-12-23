@@ -4,6 +4,7 @@
 const T = Tiptap;
 const FONTS = [['', 'Standard font'], ['Lora, serif', 'Book font'], ['Kalam, cursive', 'Handwriting']];
 const COLOURS = ['#ce1212', '#b45309', '#2b6b35', '#1f5a96', '#6b3fa0', '#a32468', '#696975', '#24242b'];
+const MIN_WIDTH = 15; // the smallest photo, in % of the text
 const MARKERS = ['#ffeb99', '#ffd9b8', '#d3f0d6', '#d3e6fb', '#f9d3e2'];
 const DESIGNS = [
     ['classic', 'Classic', '<rect x="8" y="7" width="44" height="6" rx="2" fill="#37373f"/><rect x="8" y="17" width="44" height="17" rx="3" fill="#e9b4b4"/><path d="M8 39h44M8 44h34" stroke="#b5b4bd" stroke-width="2"/>'],
@@ -16,17 +17,18 @@ const isWeb = url => /^https?:\/\/[^\s]+\.[^\s]+/i.test(url);
 
 const Photo = T.Node.create({
     name: 'photo', group: 'block', content: 'inline*', marks: '', isolating: true, draggable: true, selectable: true,
-    addAttributes: () => ({ src: { default: '' }, alt: { default: '' }, size: { default: '' } }),
+    addAttributes: () => ({ src: { default: '' }, alt: { default: '' }, size: { default: '' }, width: { default: null } }), // width: % of the text, null = the size's own width
     parseHTML: () => [
         {
             tag: 'figure', getAttrs: el => {
                 const img = el.querySelector('img');
-                return img ? { src: img.src, alt: img.alt, size: (el.className.match(/rb-(wide|small|left|right)/) || [])[1] || '' } : false;
+                return img ? { src: img.src, alt: img.alt, size: (el.className.match(/rb-(wide|small|left|right)/) || [])[1] || '', width: photoWidth(img) } : false;
             }, contentElement: el => el.querySelector('figcaption') || document.createElement('p'),
         },
-        { tag: 'img[src]', getAttrs: el => (/^https?:|^data:image\//.test(el.src) ? { src: el.src, alt: el.alt } : false) },
+        { tag: 'img[src]', getAttrs: el => (/^https?:|^data:image\//.test(el.src) ? { src: el.src, alt: el.alt, width: photoWidth(el) } : false) },
     ],
-    renderHTML: ({ node: { attrs: a } }) => ['figure', { class: 'rb-img' + (a.size ? ' rb-' + a.size : '') }, ['img', { src: a.src, alt: a.alt }], ['figcaption', 0]],
+    renderHTML: ({ node: { attrs: a } }) => ['figure', { class: 'rb-img' + (a.size ? ' rb-' + a.size : '') }, ['img', { src: a.src, alt: a.alt, style: a.width ? `width:${a.width}%` : null }], ['figcaption', 0]],
+    addNodeView: () => photoView,
     addKeyboardShortcuts() {
         return {
             Enter: () => {
@@ -36,6 +38,73 @@ const Photo = T.Node.create({
         };
     },
 });
+
+/** The width of a saved photo in % of the text. Photos from the old editor can have a width in pixels. */
+function photoWidth(img) {
+    const w = img.style.width;
+    const n = Math.round(w.endsWith('%') ? parseFloat(w) : w.endsWith('px') ? parseFloat(w) / 7.2 : 0);
+    return n && n < 100 ? Math.max(MIN_WIDTH, n) : null;
+}
+
+/** A photo in the editor, with handles on its corners and sides to change its size, as in Word. */
+function photoView({ node, getPos, editor }) {
+    const img = h('img', { draggable: 'false' }), label = h('span.rz-label', { hidden: true });
+    const frame = h('div.rz', { contenteditable: 'false' }, img, label, ['nw', 'ne', 'sw', 'se', 'w', 'e'].map(side => h('span.rz-handle.rz-' + side, { 'data-side': side })));
+    const contentDOM = h('figcaption'), dom = h('figure', {}, frame, contentDOM);
+    const draw = () => {
+        const a = node.attrs;
+        if (img.getAttribute('src') !== a.src) img.src = a.src;
+        img.alt = a.alt || '';
+        const selected = dom.classList.contains('ProseMirror-selectednode');
+        dom.className = 'rb-img' + (a.size ? ' rb-' + a.size : '') + (a.width ? ' rb-sized' : '') + (selected ? ' ProseMirror-selectednode' : '');
+        dom.style.setProperty('--w', a.width ? a.width + '%' : '');
+    };
+    img.onclick = () => editor.commands.setNodeSelection(getPos());
+    frame.onpointerdown = e => {
+        const side = e.target.dataset?.side;
+        if (!side || e.button) return;
+        e.preventDefault();
+        e.target.setPointerCapture(e.pointerId);
+        const full = editor.view.dom.clientWidth, start = dom.getBoundingClientRect().width, x = e.clientX;
+        const beside = /left|right/.test(node.attrs.size);
+        const speed = (side.includes('w') ? -1 : 1) * (beside ? 1 : 2); // a photo in the middle grows on both sides
+        let now = null;
+        const move = ev => {
+            const raw = (start + (ev.clientX - x) * speed) / full * 100;
+            now = Math.min(100, Math.max(MIN_WIDTH, Math.round(raw)));
+            if (Math.abs(now - 50) < 2) now = 50;
+            const wide = !beside && raw > 104;
+            dom.classList.remove('rb-small');
+            dom.classList.toggle('rb-wide', wide);
+            dom.classList.toggle('rb-sized', !wide);
+            dom.style.setProperty('--w', now + '%');
+            label.hidden = false;
+            label.textContent = wide ? 'Wide' : now + '%';
+            now = wide ? 'wide' : now;
+        };
+        const done = ev => {
+            e.target.onpointermove = e.target.onpointerup = e.target.onpointercancel = null;
+            label.hidden = true;
+            if (now === null || ev.type === 'pointercancel') { draw(); return; }
+            editor.chain().setNodeSelection(getPos()).updateAttributes('photo', resized(node.attrs, now)).run();
+        };
+        e.target.onpointermove = move;
+        e.target.onpointerup = e.target.onpointercancel = done;
+    };
+    draw();
+    return {
+        dom, contentDOM,
+        update(next) { if (next.type !== node.type) return false; node = next; draw(); return true; },
+        stopEvent: e => !!e.target.dataset?.side,
+        ignoreMutation: m => m.type !== 'selection' && !contentDOM.contains(m.target),
+    };
+}
+
+/** The new attributes for a width in %, or 'wide'. */
+function resized(a, width) {
+    if (width === 'wide') return { size: 'wide', width: null };
+    return { size: /left|right/.test(a.size) ? a.size : '', width: width >= 100 && !/left|right/.test(a.size) ? null : width };
+}
 
 const Gallery = T.Node.create({
     name: 'gallery', group: 'block', atom: true, draggable: true,
@@ -367,8 +436,11 @@ function toolbar() {
         last = key;
         sub.hidden = !at;
         const set = v => run(c => c.updateAttributes(at, v));
+        const widthNow = () => a.width || { small: 55, left: 45, right: 45 }[a.size] || 100;
+        const step = by => set(resized(a, Math.min(100, Math.max(MIN_WIDTH, widthNow() + by))))();
         sub.replaceChildren(...({
-            photo: () => [h('span', {}, 'Photo'), ...[['', 'Normal'], ['wide', 'Wide'], ['small', 'Small'], ['left', 'Text on right'], ['right', 'Text on left']].map(([v, t]) => say(t, set({ size: v }), a.size === v)),
+            photo: () => [h('span', {}, 'Photo'), ...[['', 'Normal'], ['wide', 'Wide'], ['small', 'Small'], ['left', 'Text on right'], ['right', 'Text on left']].map(([v, t]) => say(t, set({ size: v, width: null }), a.size === v && (!!v || !a.width))),
+                say('−', () => step(-5)), h('span', { title: 'Size' }, `${widthNow()}%`), say('+', () => step(5)),
                 say('Describe', async () => {
                     const r = await ask('Describe the photo', { text: 'People who cannot see the photo hear these words.', fields: [h('input.field', { name: 'alt', value: a.alt, maxlength: 200, 'aria-label': 'Description', placeholder: 'Children painting a wall' })], yes: 'Save' });
                     if (r) set({ alt: r.alt })();
