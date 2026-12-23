@@ -4,18 +4,16 @@
  *     browser; the printed text is read by login.rssi.in/api/aadhaar_ocr.php (mainly for the 12-digit number,
  *     or everything when there is no readable QR). The details are filled in and highlighted for checking.
  *     Both sides are sent as one file in the existing "aadhar-card-upload" field, so the form's saving is unchanged.
- *  2. "Use phone": shows a QR code; photos taken on the phone (rssi.in/phone-upload) appear in the form by themselves
- *     (login.rssi.in/api/phone_upload.php). "Check now" asks straight away.
+ *  2. "Use phone" (js/phone-link.js, loaded before this file): photo, Aadhaar sides and caste certificate can be
+ *     taken on a phone and appear in the form by themselves.
  */
 (function () {
     'use strict';
 
     const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
     const API = LOCAL ? 'http://localhost:8082/api' : 'https://login.rssi.in/api';
-    const PHONE_PAGE = location.origin + '/phone-upload';
     const LIB = {
         jsqr: 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js',
-        qrgen: 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js',
         pdfjs: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
         pdfworker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
     };
@@ -417,7 +415,7 @@
     function buildAadhaarUi() {
         const upload = $('aadhar-card-upload');
         if (!upload) return;
-        const td = upload.closest('td');
+        const td = upload.closest('td, .ctl');
         const box = document.createElement('div');
         box.className = 'as-card';
         box.innerHTML = ['front', 'back'].map((side) => `
@@ -427,7 +425,7 @@
                 <div class="as-actions">
                     <label class="btn btn-sm btn-outline-primary mb-0"><i class="bi bi-upload"></i> Choose
                         <input type="file" accept="image/*,application/pdf" hidden data-side="${side}"></label>
-                    <button type="button" class="btn btn-sm btn-outline-secondary as-phone-btn" data-slot="aadhar-${side}"><i class="bi bi-phone"></i> Use phone</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary pl-btn" data-slot="aadhar-${side}"><i class="bi bi-phone"></i> Use phone</button>
                 </div>
                 <div class="as-drop">or drop the file here</div>
             </div>`).join('') + '<div class="as-status" style="display:none"></div>';
@@ -470,158 +468,6 @@
         upload.addEventListener('invalid', () => box.scrollIntoView({ block: 'center', behavior: 'smooth' }));
     }
 
-    // ---------------------------------------------------------------- Use phone
-    const phone = { token: null, expires: 0, timer: null, tick: null, modal: null, busy: false, slot: '' };
-    const SLOT_LABEL = { 'student-photo': 'Student photo', 'aadhar-front': 'Aadhaar – front', 'aadhar-back': 'Aadhaar – back', 'caste-document': 'Caste certificate' };
-
-    function buildPhoneModal() {
-        const m = document.createElement('div');
-        m.className = 'modal fade'; m.id = 'asPhoneModal'; m.tabIndex = -1;
-        m.innerHTML = `
-          <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-              <div class="modal-header">
-                <h5 class="modal-title"><i class="bi bi-phone"></i> Upload from your phone</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-              </div>
-              <div class="modal-body text-center">
-                <p class="mb-2">Scan this QR code with your phone's camera, then take or choose the photos on the phone.</p>
-                <div id="asQr" class="as-qr"><div class="spinner-border text-secondary"></div></div>
-                <div class="small text-muted mt-2" id="asQrTime"></div>
-                <div class="as-for mt-2" id="asQrFor"></div>
-                <ul class="as-recv list-unstyled text-start mt-3 mb-0" id="asRecv"></ul>
-              </div>
-              <div class="modal-footer justify-content-between">
-                <button type="button" class="btn btn-outline-secondary btn-sm" id="asNewQr"><i class="bi bi-arrow-repeat"></i> New QR code</button>
-                <div>
-                  <button type="button" class="btn btn-outline-primary btn-sm" id="asSync"><i class="bi bi-arrow-down-circle"></i> Check now</button>
-                  <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal">Done</button>
-                </div>
-              </div>
-            </div>
-          </div>`;
-        document.body.appendChild(m);
-        phone.modal = new bootstrap.Modal(m);
-        $('asSync').addEventListener('click', () => poll(true));
-        $('asNewQr').addEventListener('click', () => startSession(true));
-    }
-
-    async function startSession(force) {
-        if (!force && phone.token && Date.now() < phone.expires - 60000) { drawQr(); return; }
-        $('asQr').innerHTML = '<div class="spinner-border text-secondary"></div>';
-        $('asQrTime').textContent = '';
-        try {
-            const r = await fetch(API + '/phone_upload.php?action=create', { method: 'POST' });
-            const j = await r.json();
-            if (!j.success) throw new Error(j.message || 'Could not start');
-            phone.token = j.token;
-            phone.expires = Date.now() + (j.minutes || 20) * 60000;
-            drawQr();
-            clearInterval(phone.timer);
-            phone.timer = setInterval(() => poll(false), 2500);
-        } catch (e) {
-            $('asQr').innerHTML = `<div class="text-danger small">${esc(e.message || 'Could not start')}. Please try again.</div>`;
-        }
-    }
-
-    async function drawQr() {
-        const link = `${PHONE_PAGE}?t=${phone.token}${phone.slot ? '&s=' + encodeURIComponent(phone.slot) : ''}`;
-        try {
-            await loadScript(LIB.qrgen);
-            const q = window.qrcode(0, 'M'); q.addData(link); q.make();
-            $('asQr').innerHTML = q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }) +
-                `<a class="small d-block mt-1 text-break" href="${esc(link)}" target="_blank" rel="noopener">Can't scan? Open this link on the phone</a>`;
-        } catch (e) {
-            $('asQr').innerHTML = `<div class="small">Open this link on your phone:<br><a href="${esc(link)}" class="text-break">${esc(link)}</a></div>`;
-        }
-        clearInterval(phone.tick);
-        const tick = () => {
-            const left = Math.max(0, phone.expires - Date.now());
-            $('asQrTime').textContent = left ? `This QR code works for ${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')} more minutes.` : 'This QR code has expired – click "New QR code".';
-            if (!left) { clearInterval(phone.tick); clearInterval(phone.timer); }
-        };
-        tick(); phone.tick = setInterval(tick, 1000);
-    }
-
-    async function poll(manual) {
-        if (!phone.token || phone.busy) return;
-        if (Date.now() > phone.expires) { clearInterval(phone.timer); return; }
-        phone.busy = true;
-        const btn = $('asSync');
-        if (manual) btn.disabled = true;
-        try {
-            const r = await fetch(`${API}/phone_upload.php?action=poll&t=${phone.token}`, { cache: 'no-store' });
-            const j = await r.json();
-            if (!j.success) { if (j.expired) clearInterval(phone.timer); return; }
-            for (const f of j.files) {
-                const b = await fetch(`${API}/phone_upload.php?action=fetch&t=${phone.token}&id=${f.id}`, { cache: 'no-store' });
-                if (!b.ok) continue;
-                const blob = await b.blob();
-                const file = new File([blob], f.filename || f.slot, { type: f.mime || blob.type });
-                await receive(f.slot, file);
-            }
-            if (manual && !j.files.length) note('Nothing new from the phone yet.', 'text-muted');
-        } catch (e) {
-            if (manual) note('Could not check right now. Please try again.', 'text-danger');
-        } finally {
-            phone.busy = false;
-            if (manual) btn.disabled = false;
-        }
-    }
-
-    function note(text, cls) {
-        const li = document.createElement('li');
-        li.className = 'small ' + (cls || '');
-        li.innerHTML = text;
-        $('asRecv').prepend(li);
-        if (cls === 'text-muted') setTimeout(() => li.remove(), 3000);
-    }
-
-    async function receive(slot, file) {
-        if (slot === 'student-photo' || slot === 'caste-document') {
-            const inp = $(slot);
-            if (!inp) return;
-            setInputFile(inp, file, true);
-            inp.classList.add('as-filled');
-            setTimeout(() => inp.classList.remove('as-filled'), 4000);
-        } else if (slot === 'aadhar-front' || slot === 'aadhar-back') {
-            await setSide(slot === 'aadhar-front' ? 'front' : 'back', file);
-        } else return;
-        note(`<i class="bi bi-check-circle-fill text-success"></i> <b>${esc(SLOT_LABEL[slot] || slot)}</b> received and added to the form.`);
-        const flag = document.querySelector(`.as-phone-btn[data-slot="${slot}"]`);
-        if (flag) { flag.classList.add('got'); flag.innerHTML = '<i class="bi bi-check2"></i> From phone'; }
-    }
-
-    function openPhone(slot) {
-        phone.slot = slot || '';
-        $('asQrFor').innerHTML = slot ? `Start with: <b>${esc(SLOT_LABEL[slot] || slot)}</b> – you can send the other documents from the same page.` : '';
-        phone.modal.show();
-        startSession(false);
-    }
-
-    function addPhoneButtons() {
-        // already on a phone: the file pickers open the camera, so no QR code is needed
-        if (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 768) {
-            document.documentElement.classList.add('as-on-phone');
-        }
-        ['student-photo', 'caste-document'].forEach((id) => {
-            const inp = $(id);
-            if (!inp) return;
-            const wrap = document.createElement('div');
-            wrap.className = 'as-input-row';
-            inp.parentNode.insertBefore(wrap, inp);
-            wrap.appendChild(inp);
-            const b = document.createElement('button');
-            b.type = 'button'; b.className = 'btn btn-outline-secondary as-phone-btn'; b.dataset.slot = id;
-            b.innerHTML = '<i class="bi bi-phone"></i> Use phone';
-            wrap.appendChild(b);
-        });
-        document.addEventListener('click', (e) => {
-            const b = e.target.closest('.as-phone-btn');
-            if (b) openPhone(b.dataset.slot);
-        });
-    }
-
     function addStyles() {
         const css = `
         .as-card{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px;position:relative}
@@ -644,13 +490,6 @@
         .as-carrier{position:absolute!important;opacity:0;width:100%!important;height:1px!important;padding:0!important;border:0!important;pointer-events:none}
         .as-filled{background-color:#fff8d6!important;box-shadow:0 0 0 .15rem rgba(255,193,7,.35)!important}
         .as-filled-chip{background:#fff8d6;border:1px solid #ffe08a;border-radius:4px;padding:0 4px}
-        .as-input-row{display:flex;gap:8px;align-items:center}
-        .as-input-row .form-control{flex:1}
-        .as-input-row .as-phone-btn{white-space:nowrap}
-        .as-phone-btn.got{border-color:#198754;color:#198754}
-        .as-qr svg{width:230px;height:230px}
-        .as-on-phone .as-phone-btn{display:none!important}
-        .as-recv li{padding:4px 0;border-top:1px solid #eee}
         @media (max-width:576px){.as-card{grid-template-columns:1fr}}`;
         const s = document.createElement('style');
         s.textContent = css;
@@ -661,8 +500,17 @@
         if (!$('admission')) return;
         addStyles();
         buildAadhaarUi();
-        addPhoneButtons();
-        buildPhoneModal();
+        if (window.PhoneLink) {
+            window.PhoneLink.init({
+                purpose: 'admission',
+                slots: {
+                    'student-photo': { label: 'Student photo', input: 'student-photo' },
+                    'caste-document': { label: 'Caste certificate', input: 'caste-document' },
+                    'aadhar-front': { label: 'Aadhaar – front', button: false, onFile: (f) => setSide('front', f) },
+                    'aadhar-back': { label: 'Aadhaar – back', button: false, onFile: (f) => setSide('back', f) },
+                },
+            });
+        }
     });
 
     // for testing in the browser console

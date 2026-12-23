@@ -29,8 +29,8 @@
 
 <body>
     <div class="top">
-        <h1><i class="bi bi-phone"></i> RSSI admission – upload from phone</h1>
-        <p>Take a photo of each document. It appears on the computer's form within a few seconds.</p>
+        <h1><i class="bi bi-phone"></i> <span id="title">RSSI – upload from phone</span></h1>
+        <p>Take a photo of each document you need. It appears on the computer's form within a few seconds.</p>
     </div>
 
     <div class="container py-3" style="max-width:560px">
@@ -46,13 +46,7 @@
             const qs = new URLSearchParams(location.search);
             const token = (qs.get('t') || '').toLowerCase();
             const first = qs.get('s') || '';
-            const HINT = {
-                'student-photo': 'A recent passport-style photo: face clearly visible, plain background.',
-                'aadhar-front': 'Place the card flat, fill the frame, avoid glare. The e-Aadhaar PDF also works.',
-                'aadhar-back': 'The side with the address and the large QR code.',
-                'caste-document': 'Photo of the certificate, or the PDF.',
-            };
-            const ICON = { 'student-photo': 'bi-person-bounding-box', 'aadhar-front': 'bi-person-vcard', 'aadhar-back': 'bi-qr-code', 'caste-document': 'bi-file-earmark-text' };
+            let SLOTS = {};
             const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             const msg = (cls, html) => { document.getElementById('msg').innerHTML = html ? `<div class="alert alert-${cls}">${html}</div>` : ''; };
 
@@ -65,7 +59,9 @@
                 .then((r) => r.json())
                 .then((j) => {
                     if (!j.success) { msg(j.expired ? 'warning' : 'danger', esc(j.message || 'This link is not valid.')); return; }
-                    draw(j.slots, j.received || []);
+                    SLOTS = j.slots || {};
+                    if (j.title) { document.getElementById('title').textContent = j.title; document.title = j.title; }
+                    draw(SLOTS, j.received || []);
                     const end = new Date(j.expires_at);
                     document.getElementById('expiry').textContent = 'This link works until ' + end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '.';
                 })
@@ -76,14 +72,14 @@
                 if (first && slots[first]) keys = [first, ...keys.filter((k) => k !== first)];
                 document.getElementById('docs').innerHTML = keys.map((k) => `
                     <div class="doc ${k === first ? 'first' : ''} ${received.includes(k) ? 'sent' : ''}" data-slot="${esc(k)}">
-                        <h2><i class="bi ${ICON[k] || 'bi-file-earmark'}"></i> ${esc(slots[k])}
+                        <h2><i class="bi ${esc(slots[k].icon || 'bi-file-earmark')}"></i> ${esc(slots[k].label)}
                             ${received.includes(k) ? '<span class="badge badge-sent ms-1">Sent</span>' : ''}</h2>
-                        <div class="hint">${esc(HINT[k] || '')}</div>
+                        <div class="hint">${esc(slots[k].hint || '')}</div>
                         <div class="btns">
                             <label class="btn btn-primary mb-0"><i class="bi bi-camera"></i> Take photo
                                 <input type="file" accept="image/*" capture="environment" hidden></label>
                             <label class="btn btn-outline-primary mb-0"><i class="bi bi-images"></i> Choose file
-                                <input type="file" accept="image/*,application/pdf" hidden></label>
+                                <input type="file" accept="${slots[k].pdf ? 'image/*,application/pdf' : 'image/*'}" hidden></label>
                         </div>
                         <div class="state"></div>
                     </div>`).join('');
@@ -96,20 +92,29 @@
                 });
             }
 
-            /** Photos are resized on the phone (faster upload); Aadhaar keeps more detail for its QR code */
+            /** Photos are resized on the phone (faster upload) to the size each document needs; some have a KB limit */
             async function shrink(file, slot) {
                 if (!file.type.startsWith('image/') || file.type === 'image/gif') return file;
-                const max = slot.startsWith('aadhar') ? 2600 : 1800;
+                const cfg = SLOTS[slot] || {};
+                const maxBytes = cfg.max_kb ? cfg.max_kb * 1024 : 2.5e6;
+                let side = cfg.max_side || 1800;
                 try {
                     const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-                    const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
-                    if (k === 1 && file.size < 2.5e6 && file.type === 'image/jpeg') return file;
-                    const c = document.createElement('canvas');
-                    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-                    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-                    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.88));
-                    return blob ? new File([blob], 'photo.jpg', { type: 'image/jpeg' }) : file;
-                } catch (e) { return file; }
+                    if (Math.max(bmp.width, bmp.height) <= side && file.size <= maxBytes && file.type === 'image/jpeg') return file;
+                    for (let q = 0.9, i = 0; i < 8; i++) {
+                        const k = Math.min(1, side / Math.max(bmp.width, bmp.height));
+                        const c = document.createElement('canvas');
+                        c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+                        const ctx = c.getContext('2d');
+                        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+                        ctx.drawImage(bmp, 0, 0, c.width, c.height);
+                        const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', q));
+                        if (!blob) return file;
+                        if (blob.size <= maxBytes || !cfg.max_kb) return new File([blob], 'photo.jpg', { type: 'image/jpeg' });
+                        if (q > 0.6) q -= 0.1; else side = Math.round(side * 0.8);
+                    }
+                } catch (e) { /* send as it is */ }
+                return file;
             }
 
             async function send(doc, original) {
@@ -130,7 +135,7 @@
                     if (j.success) {
                         doc.classList.add('sent');
                         const thumb = file.type.startsWith('image/') ? `<img class="thumb" src="${URL.createObjectURL(file)}" alt="">` : '';
-                        state.innerHTML = `${thumb}<span class="text-success"><i class="bi bi-check-circle-fill"></i> Sent. It will appear on the computer in a few seconds.</span><br><span class="small text-muted">Not clear? Take it again – the new one replaces it.</span>`;
+                        state.innerHTML = `${thumb}<span class="text-success"><i class="bi bi-check-circle-fill"></i> Sent. It will appear on the computer's form in a few seconds.</span><br><span class="small text-muted">Not clear? Take it again – the new one replaces it.</span>`;
                         const h = doc.querySelector('h2');
                         if (!h.querySelector('.badge-sent')) h.insertAdjacentHTML('beforeend', ' <span class="badge badge-sent ms-1">Sent</span>');
                     } else {
