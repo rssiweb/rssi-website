@@ -494,7 +494,7 @@ function build() {
         element: place,
         extensions: [
             T.StarterKit.configure({ blockquote: false, heading: { levels: [1, 2, 3, 4] } }), Quote, T.Underline, T.TextStyle, T.Color, T.FontFamily,
-            T.Highlight.configure({ multicolor: true }), T.Link.configure({ openOnClick: false, HTMLAttributes: { rel: null, target: '_blank' } }),
+            T.Highlight.extend({ parseHTML: () => [{ tag: 'mark' }, { tag: 'span[style*="background-color"]', priority: 60, consuming: false }] }).configure({ multicolor: true }) /* span: posts from the old editor */, T.Link.configure({ openOnClick: false, HTMLAttributes: { rel: null, target: '_blank' } }),
             T.TextAlign.configure({ types: ['heading', 'paragraph'], alignments: ['left', 'center'], defaultAlignment: 'left' }),
             T.Table.configure({ resizable: false }), T.TableRow, T.TableHeader, T.TableCell,
             T.Placeholder.configure({ placeholder: 'Tell your story…' }), Photo, Gallery, Video, Note, LinkButton],

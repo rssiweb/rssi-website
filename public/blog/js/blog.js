@@ -254,7 +254,17 @@ function finish(body) {
     if (!first || !/^[A-Za-z]/.test(first.textContent.trim()) || first.textContent.length < 120 || first.firstElementChild?.tagName === 'IMG') body.classList.add('no-cap');
 }
 
+/** The "back to top" button, as on the main website. */
+function drawScrollTop() {
+    const button = h('button.scroll-top', { type: 'button', 'aria-label': 'Back to top', onclick: () => scrollTo({ top: 0 }) }, icon('arrow-up-short'));
+    const show = () => button.classList.toggle('active', scrollY > 100);
+    document.addEventListener('scroll', show, { passive: true });
+    document.body.append(button);
+    show();
+}
+
 drawFrame();
+drawScrollTop();
 // Read the account again, in case the name or the admin access changed.
 if (login.user) api('profile.php', { quiet: true }).then(({ user }) => {
     if (JSON.stringify(user) !== JSON.stringify(login.user)) login.save({ ...login.data, user });
