@@ -2,6 +2,7 @@
 'use strict';
 
 const PAGE = 9;
+const intro = [...$('#intro').children];
 let filter = {}, shown = 0, request = 0;
 
 function byline(p) {
@@ -46,7 +47,9 @@ async function load(more) {
             $('#tags').replaceChildren(...r.tags.map(t => chip('#' + t.name, filter.tag.toLowerCase() === t.name, { tag: t.name, category: '' })));
             $('#topics').hidden = !r.tags.length;
             if (!filtered && posts.length) $('#lead').append(card(posts.shift(), true));
-            $('#found').hidden = !(filter.search || filter.tag || filter.author);
+            $('#intro').replaceChildren(...(r.author ? [authorCard(r.author, 'h1', h('p.small', {}, r.author.posts === 1 ? '1 story' : `${r.author.posts} stories`))] : intro));
+            document.title = r.author ? `${r.author.name} | RSSI NGO Blog` : 'Blog | RSSI NGO';
+            $('#found').hidden = !(filter.search || filter.tag);
             $('#found').textContent = plural(r.total, 'story').replace('storys', 'stories') + ' found'
                 + (filter.search ? ` for “${filter.search}”` : '') + (filter.tag ? ` in #${filter.tag}` : '');
             if (!r.total) $('#list').append(h('div', { style: 'grid-column:1/-1' }, filtered

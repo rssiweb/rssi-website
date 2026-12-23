@@ -22,13 +22,13 @@ const Photo = T.Node.create({
         {
             tag: 'figure', getAttrs: el => {
                 const img = el.querySelector('img');
-                return img ? { src: img.src, alt: img.alt, size: (el.className.match(/rb-(wide|small|left|right)/) || [])[1] || '', width: photoWidth(img) } : false;
+                return img ? { src: img.src, alt: img.alt, size: (el.className.match(/rb-(wide|small|left|right)/) || [])[1] || '', width: ownWidth(img) } : false;
             }, contentElement: el => el.querySelector('figcaption') || document.createElement('p'),
         },
-        { tag: 'img[src]', getAttrs: el => (/^https?:|^data:image\//.test(el.src) ? { src: el.src, alt: el.alt, width: photoWidth(el) } : false) },
+        { tag: 'img[src]', getAttrs: el => (/^https?:|^data:image\//.test(el.src) ? { src: el.src, alt: el.alt, width: ownWidth(el) } : false) },
     ],
     renderHTML: ({ node: { attrs: a } }) => ['figure', { class: 'rb-img' + (a.size ? ' rb-' + a.size : '') }, ['img', { src: a.src, alt: a.alt, style: a.width ? `width:${a.width}%` : null }], ['figcaption', 0]],
-    addNodeView: () => photoView,
+    addNodeView: () => mediaView,
     addKeyboardShortcuts() {
         return {
             Enter: () => {
@@ -39,27 +39,28 @@ const Photo = T.Node.create({
     },
 });
 
-/** The width of a saved photo in % of the text. Photos from the old editor can have a width in pixels. */
-function photoWidth(img) {
+/** The width of a saved photo or video in % of the text. Photos from the old editor can have a width in pixels. */
+function ownWidth(img) {
     const w = img.style.width;
     const n = Math.round(w.endsWith('%') ? parseFloat(w) : w.endsWith('px') ? parseFloat(w) / 7.2 : 0);
     return n && n < 100 ? Math.max(MIN_WIDTH, n) : null;
 }
 
-/** A photo in the editor, with handles on its corners and sides to change its size, as in Word. */
-function photoView({ node, getPos, editor }) {
-    const img = h('img', { draggable: 'false' }), label = h('span.rz-label', { hidden: true });
+/** A photo or video in the editor, with handles on its corners and sides to change its size, as in Word. */
+function mediaView({ node, getPos, editor }) {
+    const kind = node.type.name, isPhoto = kind === 'photo';
+    const img = isPhoto ? h('img', { draggable: 'false' }) : h('iframe', { title: 'Video', tabindex: -1 }), label = h('span.rz-label', { hidden: true });
     const frame = h('div.rz', { contenteditable: 'false' }, img, label, ['nw', 'ne', 'sw', 'se', 'w', 'e'].map(side => h('span.rz-handle.rz-' + side, { 'data-side': side })));
-    const contentDOM = h('figcaption'), dom = h('figure', {}, frame, contentDOM);
+    const contentDOM = isPhoto ? h('figcaption') : null, dom = h(isPhoto ? 'figure' : 'div', {}, frame, contentDOM);
     const draw = () => {
         const a = node.attrs;
         if (img.getAttribute('src') !== a.src) img.src = a.src;
-        img.alt = a.alt || '';
+        if (isPhoto) img.alt = a.alt || '';
         const selected = dom.classList.contains('ProseMirror-selectednode');
-        dom.className = 'rb-img' + (a.size ? ' rb-' + a.size : '') + (a.width ? ' rb-sized' : '') + (selected ? ' ProseMirror-selectednode' : '');
+        dom.className = (isPhoto ? 'rb-img' : 'rb-video') + (a.size ? ' rb-' + a.size : '') + (a.width ? ' rb-sized' : '') + (selected ? ' ProseMirror-selectednode' : '');
         dom.style.setProperty('--w', a.width ? a.width + '%' : '');
     };
-    img.onclick = () => editor.commands.setNodeSelection(getPos());
+    frame.onclick = e => { if (!e.target.dataset?.side) editor.commands.setNodeSelection(getPos()); };
     frame.onpointerdown = e => {
         const side = e.target.dataset?.side;
         if (!side || e.button) return;
@@ -67,7 +68,7 @@ function photoView({ node, getPos, editor }) {
         e.target.setPointerCapture(e.pointerId);
         const full = editor.view.dom.clientWidth, start = dom.getBoundingClientRect().width, x = e.clientX;
         const beside = /left|right/.test(node.attrs.size);
-        const speed = (side.includes('w') ? -1 : 1) * (beside ? 1 : 2); // a photo in the middle grows on both sides
+        const speed = (side.includes('w') ? -1 : 1) * (beside ? 1 : 2); // a photo or video in the middle grows on both sides
         let now = null;
         const move = ev => {
             const raw = (start + (ev.clientX - x) * speed) / full * 100;
@@ -86,17 +87,17 @@ function photoView({ node, getPos, editor }) {
             e.target.onpointermove = e.target.onpointerup = e.target.onpointercancel = null;
             label.hidden = true;
             if (now === null || ev.type === 'pointercancel') { draw(); return; }
-            editor.chain().setNodeSelection(getPos()).updateAttributes('photo', resized(node.attrs, now)).run();
+            editor.chain().setNodeSelection(getPos()).updateAttributes(kind, resized(node.attrs, now)).run();
         };
         e.target.onpointermove = move;
         e.target.onpointerup = e.target.onpointercancel = done;
     };
     draw();
     return {
-        dom, contentDOM,
+        dom, ...(contentDOM && { contentDOM }),
         update(next) { if (next.type !== node.type) return false; node = next; draw(); return true; },
         stopEvent: e => !!e.target.dataset?.side,
-        ignoreMutation: m => m.type !== 'selection' && !contentDOM.contains(m.target),
+        ignoreMutation: m => m.type !== 'selection' && !contentDOM?.contains(m.target),
     };
 }
 
@@ -115,12 +116,13 @@ const Gallery = T.Node.create({
 
 const Video = T.Node.create({
     name: 'video', group: 'block', atom: true, draggable: true,
-    addAttributes: () => ({ src: { default: '' } }),
+    addAttributes: () => ({ src: { default: '' }, size: { default: '', rendered: false }, width: { default: null, rendered: false } }),
     parseHTML: () => [
-        { tag: 'div.rb-video', priority: 60, getAttrs: el => { const src = videoLink(el.querySelector('iframe')?.src || ''); return src ? { src } : false; } },
+        { tag: 'div.rb-video', priority: 60, getAttrs: el => { const src = videoLink(el.querySelector('iframe')?.src || ''); return src ? { src, size: (el.className.match(/rb-(wide|small|left|right)/) || [])[1] || '', width: ownWidth(el) } : false; } },
         { tag: 'iframe', getAttrs: el => { const src = videoLink(el.src); return src ? { src } : false; } },
     ],
-    renderHTML: ({ node }) => ['div', { class: 'rb-video' }, ['iframe', { src: node.attrs.src, allowfullscreen: '' }]],
+    renderHTML: ({ node: { attrs: a } }) => ['div', { class: 'rb-video' + (a.size ? ' rb-' + a.size : ''), style: a.width ? `width:${a.width}%` : null }, ['iframe', { src: a.src, allowfullscreen: '' }]],
+    addNodeView: () => mediaView,
 });
 
 const Note = T.Node.create({
@@ -266,19 +268,89 @@ async function shrink(file) {
     return new File([blob], 'photo.jpg', { type: 'image/jpeg' });
 }
 
-async function upload(files) {
+/** A box that shows the chosen photo or video while it is being sent, so nobody chooses it a second time. */
+function uploadBox(files) {
+    const first = files[0], url = URL.createObjectURL(first), isVideo = first.type.startsWith('video/');
+    const media = isVideo ? h('video', { src: url + '#t=0.1', preload: 'metadata', playsinline: true }) : h('img', { src: url, alt: '' });
+    media.muted = true;
+    media.onerror = () => media.remove(); // some phones' photo and video types cannot be shown here
+    const fill = h('span'), label = h('strong');
+    const el = h('div.uploading', { contenteditable: 'false', role: 'status' }, media, h('div', {}, h('span.wait'), label, h('span.meter', {}, fill)));
+    const what = isVideo ? 'video' : 'photo';
+    return {
+        el,
+        show(n, part) {
+            const many = files.length > 1 ? `${what} ${n + 1} of ${files.length}` : what;
+            label.textContent = part === undefined ? `Preparing ${many}…` : part < 1 ? `Uploading ${many}… ${Math.round(part * 100)}%` : `Almost ready, please wait…`;
+            fill.style.width = Math.round((n + (part || 0)) / files.length * 100) + '%';
+        },
+        end() { URL.revokeObjectURL(url); el.remove(); },
+    };
+}
+
+/** Waits until the browser has the finished photo, so it replaces the preview without a blank moment. */
+function loaded(src) {
+    return new Promise(done => { const i = new Image(); i.onload = i.onerror = done; i.src = src; setTimeout(done, 15000); });
+}
+
+async function upload(files, box) {
     const done = [];
     uploads++;
     try {
         for (const [i, f] of [...files].entries()) {
-            state(files.length > 1 ? `Uploading ${i + 1} of ${files.length}…` : 'Uploading…');
+            const isVideo = f.type.startsWith('video/');
+            box.show(i);
+            state(`Uploading ${isVideo ? 'video' : 'photo'}…`);
             try {
-                if (f.type.startsWith('video/') && f.size > 25 * 1024 * 1024) throw new Error('This video is larger than 25 MB. Please put it on YouTube and paste the link.');
-                done.push(await api('upload_blog_image.php', { file: f.type.startsWith('video/') ? f : await shrink(f) }));
+                if (isVideo && f.size > 25 * 1024 * 1024) throw new Error('This video is larger than 25 MB. Please put it on YouTube and paste the link.');
+                const r = await api('upload_blog_image.php', { file: isVideo ? f : await shrink(f), onProgress: part => box.show(i, part) });
+                if (!isVideo) await loaded(r.url);
+                done.push(r);
             } catch (e) { toast(`${f.name}: ${e.message}`, true); }
         }
-    } finally { uploads--; state(done.length ? 'Uploaded' : ''); }
+    } finally { uploads--; state(done.length ? 'Uploaded' : 'Not uploaded'); }
     return done;
+}
+
+/** Keeps the upload boxes at their place in the text while the writer goes on writing. They are never saved with the post. */
+const uploadKey = new T.PluginKey('uploads');
+const Uploads = T.Extension.create({
+    name: 'uploads',
+    addProseMirrorPlugins: () => [new T.Plugin({
+        key: uploadKey,
+        state: {
+            init: () => T.DecorationSet.empty,
+            apply(tr, set) {
+                set = set.map(tr.mapping, tr.doc);
+                const { add, remove } = tr.getMeta(uploadKey) || {};
+                if (add) set = set.add(tr.doc, [T.Decoration.widget(add.pos, add.box.el, { key: 'upload' + add.id, id: add.id, side: -1, stopEvent: () => true, ignoreSelection: true })]);
+                if (remove) set = set.remove(set.find(undefined, undefined, spec => spec.id === remove));
+                return set;
+            },
+        },
+        props: { decorations: s => uploadKey.getState(s) },
+    })],
+});
+
+/** Shows the upload box in the text at once and sends the files. Then finish(results, position, cursorMoved) puts them in. */
+let uploadId = 0;
+async function uploadInText(files, at, finish, writeBelow = true) {
+    const id = ++uploadId, box = uploadBox(files), { doc } = editor.state;
+    const $at = doc.resolve(Math.min(at, doc.content.size));
+    const isBlank = $at.depth && $at.node(1).type.name === 'paragraph' && !$at.node(1).content.size;
+    const pos = !$at.depth ? $at.pos : isBlank ? $at.before(1) : $at.after(1);
+    box.show(0);
+    const { tr } = editor.state;
+    if (writeBelow && doc.nodeAt(pos)?.type.name !== 'paragraph') tr.insert(pos, editor.schema.nodes.paragraph.create());
+    editor.view.dispatch(tr.setMeta(uploadKey, { add: { id, pos, box } }));
+    if (writeBelow) editor.chain().setTextSelection(pos + 1).focus().run(); // the writer can go on below the photo
+    box.el.scrollIntoView({ block: 'nearest' });
+    const before = editor.state;
+    const results = await upload(files, box);
+    const place = uploadKey.getState(editor.state)?.find(undefined, undefined, spec => spec.id === id)[0];
+    editor.view.dispatch(editor.state.tr.setMeta(uploadKey, { remove: id }));
+    box.end();
+    if (results.length) finish(results, place ? place.from : editor.state.doc.content.size, !before.doc.eq(editor.state.doc) || !before.selection.eq(editor.state.selection));
 }
 
 function pick(accept, multiple) {
@@ -293,15 +365,15 @@ function pick(accept, multiple) {
 async function addPhotos(files, pos) {
     files = files || await pick('image/*', true);
     if (!files.length) return;
-    let together = files.length > 1 && await ask(`${files.length} photos`, { text: 'Show them together as a gallery?', yes: 'Gallery', no: 'One below the other' });
-    const at = pos ?? editor.state.selection.to;
-    const photos = await upload(files);
-    if (!photos.length) return;
-    insert(together && photos.length > 1 ? { type: 'gallery', attrs: { photos: photos.map(p => ({ src: p.url, alt: '' })) } } : photos.map(p => ({ type: 'photo', attrs: { src: p.url } })), at);
+    const together = files.length > 1 && await ask(`${files.length} photos`, { text: 'Show them together as a gallery?', yes: 'Gallery', no: 'One below the other' });
+    await uploadInText(files, pos ?? editor.state.selection.to, (photos, at, moved) => insert(together && photos.length > 1
+        ? { type: 'gallery', attrs: { photos: photos.map(p => ({ src: p.url, alt: '' })) } }
+        : photos.map(p => ({ type: 'photo', attrs: { src: p.url } })), at, moved));
 }
 
-/** Puts blocks after the paragraph where the cursor is. The cursor then goes below them, so the next words do not replace them. */
-function insert(blocks, at = editor.state.selection.to) {
+/** Puts blocks after the paragraph where the cursor is. The cursor then goes below them, so the next words do not replace them.
+    With keepCursor it stays where the writer is writing now. */
+function insert(blocks, at = editor.state.selection.to, keepCursor = false) {
     const { doc } = editor.state;
     const $at = doc.resolve(Math.min(at, doc.content.size));
     const block = $at.depth ? $at.node(1) : null;
@@ -312,7 +384,8 @@ function insert(blocks, at = editor.state.selection.to) {
     if (!next || next.type.name !== 'paragraph') nodes.push(editor.schema.nodes.paragraph.create());
     const inside = nodes[0].type.name === 'note'; // write in the note first
     const below = from + nodes.slice(0, next?.type.name === 'paragraph' ? undefined : -1).reduce((n, x) => n + x.nodeSize, 0);
-    editor.chain().command(({ tr }) => { tr.replaceWith(from, to, nodes); return true; }).focus(inside ? from + 2 : below + 1).run();
+    const chain = editor.chain().command(({ tr }) => { tr.replaceWith(from, to, nodes); return true; });
+    (keepCursor ? chain : chain.focus(inside ? from + 2 : below + 1)).run();
 }
 
 async function addVideo() {
@@ -322,8 +395,10 @@ async function addVideo() {
     const r = await ask('Add a video', { fields: [h('label', {}, 'YouTube, Vimeo or Google Drive link', link), file], yes: 'Add video' });
     if (fromFile) {
         const [f] = await pick('video/mp4,video/webm,video/quicktime');
-        const [v] = f ? await upload([f]) : [];
-        if (v) { insert({ type: 'video', attrs: { src: v.url } }); toast('Video added. Google needs a few minutes before it plays.'); }
+        if (f) await uploadInText([f], editor.state.selection.to, ([v], at, moved) => {
+            insert({ type: 'video', attrs: { src: v.url } }, at, moved);
+            toast('Video added. Google needs a few minutes before it plays.');
+        });
         return;
     }
     if (!r) return;
@@ -333,8 +408,14 @@ async function addVideo() {
 
 async function setCover() {
     const [f] = await pick('image/*');
-    const [p] = f ? await upload([f]) : [];
-    if (p) { post.featured_image = p.url; drawCover(); touch(); }
+    if (!f) return;
+    const box = uploadBox([f]);
+    ui.cover.replaceChildren(box.el);
+    const [p] = await upload([f], box);
+    box.end();
+    if (p) post.featured_image = p.url;
+    drawCover();
+    if (p) touch();
 }
 
 /* ---------- Toolbar ---------- */
@@ -438,19 +519,26 @@ function toolbar() {
         const set = v => run(c => c.updateAttributes(at, v));
         const widthNow = () => a.width || { small: 55, left: 45, right: 45 }[a.size] || 100;
         const step = by => set(resized(a, Math.min(100, Math.max(MIN_WIDTH, widthNow() + by))))();
+        // The same size buttons for photos and videos
+        const sizes = () => [...[['', 'Normal'], ['wide', 'Wide'], ['small', 'Small'], ['left', 'Text on right'], ['right', 'Text on left']].map(([v, t]) => say(t, set({ size: v, width: null }), a.size === v && (!!v || !a.width))),
+            say('−', () => step(-5)), h('span', { title: 'Size' }, `${widthNow()}%`), say('+', () => step(5))];
         sub.replaceChildren(...({
-            photo: () => [h('span', {}, 'Photo'), ...[['', 'Normal'], ['wide', 'Wide'], ['small', 'Small'], ['left', 'Text on right'], ['right', 'Text on left']].map(([v, t]) => say(t, set({ size: v, width: null }), a.size === v && (!!v || !a.width))),
-                say('−', () => step(-5)), h('span', { title: 'Size' }, `${widthNow()}%`), say('+', () => step(5)),
+            photo: () => [h('span', {}, 'Photo'), ...sizes(),
                 say('Describe', async () => {
                     const r = await ask('Describe the photo', { text: 'People who cannot see the photo hear these words.', fields: [h('input.field', { name: 'alt', value: a.alt, maxlength: 200, 'aria-label': 'Description', placeholder: 'Children painting a wall' })], yes: 'Save' });
                     if (r) set({ alt: r.alt })();
                 }), remove(at)],
             gallery: () => [h('span', {}, `Gallery, ${plural(a.photos.length, 'photo')}`), say('Add photos', async () => {
-                const pos = editor.state.selection.from;
-                const more = await upload(await pick('image/*', true));
-                if (more.length) editor.chain().setNodeSelection(pos).updateAttributes('gallery', { photos: [...a.photos, ...more.map(p => ({ src: p.url, alt: '' }))] }).run();
+                const files = await pick('image/*', true);
+                const { from, node } = editor.state.selection;
+                if (files.length && node) await uploadInText(files, from + node.nodeSize, (more, at) => {
+                    const $at = editor.state.doc.resolve(at), g = $at.nodeBefore; // the gallery is just above the upload box
+                    const photos = more.map(p => ({ src: p.url, alt: '' }));
+                    if (g?.type.name === 'gallery') editor.chain().setNodeSelection(at - g.nodeSize).updateAttributes('gallery', { photos: [...g.attrs.photos, ...photos] }).run();
+                    else insert({ type: 'gallery', attrs: { photos } }, at, true);
+                }, false);
             }), say('Remove last photo', () => (a.photos.length > 1 ? set({ photos: a.photos.slice(0, -1) })() : editor.commands.deleteSelection())), remove(at)],
-            video: () => [h('span', {}, 'Video'), remove(at)],
+            video: () => [h('span', {}, 'Video'), ...sizes(), remove(at)],
             linkButton: () => [h('span', {}, 'Button'), say('Change', () => addButton(a)), remove(at)],
             note: () => [h('span', {}, 'Note'), ...[['info', 'Good to know'], ['tip', 'Tip'], ['warning', 'Please note']].map(([v, t]) => say(t, set({ kind: v }), a.kind === v)), remove(at)],
             blockquote: () => [h('span', {}, 'Quote'), say('Normal', set({ big: false }), !a.big), say('Large', set({ big: true }), a.big)],
@@ -569,7 +657,7 @@ function build() {
             T.Highlight.extend({ parseHTML: () => [{ tag: 'mark' }, { tag: 'span[style*="background-color"]', priority: 60, consuming: false }] }).configure({ multicolor: true }) /* span: posts from the old editor */, T.Link.configure({ openOnClick: false, HTMLAttributes: { rel: null, target: '_blank' } }),
             T.TextAlign.configure({ types: ['heading', 'paragraph'], alignments: ['left', 'center'], defaultAlignment: 'left' }),
             T.Table.configure({ resizable: false }), T.TableRow, T.TableHeader, T.TableCell,
-            T.Placeholder.configure({ placeholder: 'Tell your story…' }), Photo, Gallery, Video, Note, LinkButton],
+            T.Placeholder.configure({ placeholder: 'Tell your story…' }), Photo, Gallery, Video, Note, LinkButton, Uploads],
         content: post.content || '',
         editorProps: {
             attributes: { class: 'rb', 'aria-label': 'Story', spellcheck: 'true' },

@@ -129,6 +129,8 @@ a:hover > .pic img { scale: 1.03; }
 .art-head h1 { font-size: clamp(31px, 5vw, 50px); letter-spacing: -.02em; line-height: 1.16; margin: 10px 0 16px; overflow-wrap: anywhere; }
 .art-head .sum { font-size: 20px; color: var(--soft); line-height: 1.5; }
 .art-head .cat { font-weight: 600; }
+.art-head .by a { color: inherit; }
+.art-head .by a:hover strong { color: var(--red); }
 .art-head .by { font-size: 15px; margin-top: 22px; flex-wrap: wrap; }
 .art-head .by .face { width: 44px; height: 44px; font-size: 17px; }
 .art-cover { width: min(1080px, 100% - 40px); margin: 34px auto 0; }
@@ -175,6 +177,7 @@ a:hover > .pic img { scale: 1.03; }
 .rb .rb-wide { width: min(1080px, 100vw - 40px); margin-left: 50%; translate: -50% 0; }
 .rb .rb-left { float: left; width: 45%; margin: .4em 28px 14px 0; }
 .rb .rb-right { float: right; width: 45%; margin: .4em 0 14px 28px; }
+.rb .rb-video:is(.rb-left, .rb-right) { clear: none; }
 .rb .rb-sized { width: var(--w); }
 .rb .rb-sized:not(.rb-left, .rb-right) { margin-inline: auto; }
 .rb .rb-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; clear: both; }
@@ -202,6 +205,14 @@ a:hover > .pic img { scale: 1.03; }
 .icon { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 18px; transition: background .3s, color .3s; }
 .icon:hover { background: var(--rose); color: var(--red); }
 .notice { background: #fff5e3; padding: 12px 0; text-align: center; }
+.author { display: flex; gap: 20px; align-items: center; }
+.author > div { min-width: 0; }
+.author h2 { font-size: 21px; }
+.author p { color: var(--soft); margin-top: 4px; white-space: pre-line; overflow-wrap: anywhere; }
+.author a { display: inline-block; margin-top: 8px; font-weight: 500; }
+.intro .author h1 { font-size: clamp(27px, 3.4vw, 38px); }
+.about { margin-top: 36px; background: var(--rose); border-radius: 18px; padding: 24px; }
+.about .face { background: #fff; }
 .section { margin-top: 54px; }
 .section > h2 { font-size: 25px; margin-bottom: 20px; }
 .comment { display: flex; gap: 14px; margin-top: 24px; }
@@ -242,7 +253,19 @@ a:hover > .pic img { scale: 1.03; }
 .w-page .ProseMirror figcaption:empty, .w-page .ProseMirror figcaption:has(> br:only-child) { display: block; }
 .w-page .ProseMirror figcaption:has(> br:only-child)::before { content: 'Add a caption (optional)'; color: #a5a4ae; float: left; width: 100%; height: 0; pointer-events: none; }
 .w-page .ProseMirror-selectednode, .w-page figure:has(.ProseMirror-trailingBreak:only-child):hover img { outline: 3px solid var(--red); outline-offset: 3px; border-radius: 12px; }
+/* Shown while a photo or video is being sent */
+.uploading { position: relative; min-height: 230px; border-radius: 14px; overflow: hidden; background: var(--rose); clear: both; user-select: none; }
+.uploading :is(img, video) { display: block; width: 100%; max-height: 420px; object-fit: cover; opacity: .45; border-radius: 0; }
+.uploading > div { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 16px; text-align: center; background: rgba(255, 255, 255, .5); font: 16px/1.5 system-ui, sans-serif; color: var(--dark); }
+.uploading .wait { margin: 0; border-width: 4px; }
+.meter { width: 200px; height: 6px; border-radius: 6px; background: #fff; overflow: hidden; }
+.meter span { display: block; height: 100%; width: 0; background: var(--red); transition: width .3s; }
 .rz { position: relative; }
+.w-page .ProseMirror .rb-video { overflow: visible; background: none; }
+.w-page .rb-video .rz { height: 100%; cursor: pointer; }
+.w-page .rb-video iframe { border-radius: 14px; background: var(--dark); }
+.w-page .ProseMirror .rb-video.ProseMirror-selectednode { outline: 0; }
+.w-page .rb-video.ProseMirror-selectednode iframe { outline: 2px solid var(--red); }
 .rz-handle { position: absolute; width: 14px; height: 14px; margin: -7px; background: #fff; border: 2px solid var(--red); border-radius: 50%; opacity: 0; transition: opacity .2s; touch-action: none; }
 .rz-handle::after { content: ''; position: absolute; inset: -12px; } /* easier to catch with a finger */
 .rz:hover .rz-handle, .ProseMirror-selectednode .rz-handle, .rz-handle:active { opacity: 1; }
@@ -252,7 +275,7 @@ a:hover > .pic img { scale: 1.03; }
 .rz-label { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; background: var(--dark); color: #fff; border-radius: 50px; padding: 3px 14px; font: 600 15px/1.5 system-ui, sans-serif; }
 .w-page .ProseMirror figure.ProseMirror-selectednode { outline: 0; }
 .w-page .ProseMirror figure.ProseMirror-selectednode img { outline: 2px solid var(--red); }
-.w-page .ProseMirror :is(.rb-video, .rb-button) * { pointer-events: none; }
+.w-page .ProseMirror :is(.rb-video iframe, .rb-button *) { pointer-events: none; }
 .w-page .ProseMirror .selectedCell { background: var(--rose); }
 .w-title { display: block; width: min(720px, 100% - 40px); margin: 26px auto 0; border: 0; outline: 0; resize: none; padding: 0; font-size: clamp(29px, 4vw, 44px); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; color: var(--dark); overflow: hidden; background: none; }
 .w-title::placeholder { color: #b5b4bd; }
@@ -337,9 +360,12 @@ a:hover > .pic img { scale: 1.03; }
     .lead { grid-template-columns: 1fr; gap: 16px; margin: 24px 0 40px; }
     .grid { grid-template-columns: 1fr; gap: 34px; }
     .art-head { margin-top: 26px; }
+    .author { align-items: flex-start; gap: 14px; }
+    .author .face.big { width: 60px; height: 60px; font-size: 24px; }
     .rb { font-size: 17.5px; }
     .design-story .rb { font-size: 18.5px; }
     .rb:not(.ProseMirror) .rb-sized:not(.rb-left, .rb-right) { width: max(var(--w), 60%); } /* small photos stay readable on phones */
+    .rb:not(.ProseMirror) .rb-video.rb-sized { width: 100%; }
     .rz-handle:is(.rb-left *, .rb-right *) { display: none; }
     .rb :is(.rb-left, .rb-right, .rb-small) { float: none; width: 100%; margin-inline: 0; }
     .rb .rb-gallery { grid-template-columns: repeat(2, 1fr); }

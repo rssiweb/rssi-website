@@ -23,6 +23,7 @@ function h(name, attrs, ...children) {
 const $ = (selector, root = document) => root.querySelector(selector);
 const icon = name => h('i.bi.bi-' + name, { 'aria-hidden': 'true' });
 const postUrl = slug => 'blog-detail.html?slug=' + encodeURIComponent(slug);
+const authorUrl = id => 'index.html?author=' + encodeURIComponent(id);
 const plural = (n, word) => `${Number(n).toLocaleString('en-IN')} ${word}${n == 1 ? '' : 's'}`;
 
 function day(value, withTime) {
@@ -47,6 +48,11 @@ function picture(src, eager) {
     img.onerror = blank;
     box.append(img);
     return box;
+}
+
+/** Name, photo and bio of an author. */
+function authorCard(a, title = 'h2', ...more) {
+    return h('div.author', {}, face(a.name, a.photo, '.big'), h('div', {}, h(title, {}, a.name || 'RSSI NGO'), a.bio && h('p', {}, a.bio), ...more));
 }
 
 function empty(name, title, text, action) {
@@ -101,8 +107,21 @@ const login = {
     },
 };
 
+/** Like fetch, but it also tells how much of the file has been sent (0 to 1). */
+function sendFile(url, headers, body, onProgress) {
+    return new Promise((ok, no) => {
+        const x = new XMLHttpRequest();
+        x.open('POST', url);
+        for (const [k, v] of Object.entries(headers)) x.setRequestHeader(k, v);
+        x.upload.onprogress = e => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
+        x.onload = () => ok({ status: x.status, ok: x.status >= 200 && x.status < 300, json: async () => JSON.parse(x.responseText) });
+        x.onerror = x.onabort = no;
+        x.send(body);
+    });
+}
+
 /** Sends a request to the blog API and returns the answer, or throws an Error with a clear message. */
-async function api(path, { data, file, query, quiet } = {}) {
+async function api(path, { data, file, query, quiet, onProgress } = {}) {
     const url = new URL(SERVER + 'blog-api/' + path);
     for (const [k, v] of Object.entries(query || {})) if (v !== '' && v != null) url.searchParams.set(k, v);
     const headers = {};
@@ -114,14 +133,14 @@ async function api(path, { data, file, query, quiet } = {}) {
 
     let response, answer;
     try {
-        response = await fetch(url, { method: body ? 'POST' : 'GET', headers, body });
+        response = await (onProgress ? sendFile(url, headers, body, onProgress) : fetch(url, { method: body ? 'POST' : 'GET', headers, body }));
     } catch {
         throw new Error('No connection to the server. Please check your internet.');
     }
     try { answer = await response.json(); } catch { answer = {}; }
     if (response.status === 401 && path !== 'google-auth/login.php') {
         if (token) login.save(null); // the login has ended
-        if (!quiet && await signIn('Please sign in again to continue.')) return api(path, { data, file, query, quiet: true });
+        if (!quiet && await signIn('Please sign in again to continue.')) return api(path, { data, file, query, quiet: true, onProgress });
     }
     if (!response.ok || !answer.success) {
         throw Object.assign(new Error(answer.message || 'The server did not answer. Please try again.'), { status: response.status, field: answer.field });
@@ -221,7 +240,7 @@ function article(post) {
         h('h1', {}, post.title || 'Untitled'),
         post.excerpt && post.show_excerpt !== false && h('p.sum', {}, post.excerpt),
         h('div.by', {}, face(post.author_name, post.author_photo),
-            h('span', {}, h('strong', {}, post.author_name || 'RSSI NGO'), h('br'),
+            h('span', {}, post.author_id && post.is_live ? h('a', { href: authorUrl(post.author_id) }, h('strong', {}, post.author_name || 'RSSI NGO')) : h('strong', {}, post.author_name || 'RSSI NGO'), h('br'),
                 [day(post.published_at || post.created_at), `${post.reading_time} min read`, post.views > 0 && plural(post.views, 'view')].filter(Boolean).join(', '))));
     const cover = post.featured_image && h('div.art-cover', {}, h('img', { src: post.featured_image, alt: '', fetchpriority: 'high' }));
     const body = h('div.rb');
@@ -241,9 +260,9 @@ function finish(body) {
     }
     for (const t of body.querySelectorAll('table')) { const box = h('div.scroll', { tabindex: 0 }); t.replaceWith(box); box.append(t); }
     for (const a of body.querySelectorAll('a[target]')) a.rel = 'noopener';
-    for (const i of body.querySelectorAll('.rb-img img')) {
+    for (const i of body.querySelectorAll('.rb-img img, .rb-video')) {
         if (!i.style.width) continue; // the writer's own size
-        const box = i.closest('.rb-img');
+        const box = i.closest('.rb-img, .rb-video');
         box.classList.add('rb-sized');
         box.style.setProperty('--w', i.style.width);
         i.style.width = '';

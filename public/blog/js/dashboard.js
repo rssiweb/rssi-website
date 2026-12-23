@@ -70,11 +70,13 @@ function profile() {
             }
         }, 'Change photo')),
         h('label', {}, 'Name', h('input.field', { name: 'name', value: user.name, required: true, maxlength: 100 }), h('p.hint', {}, 'Shown on your posts and comments.')),
+        h('label', {}, 'About you', h('textarea.field', { name: 'bio', rows: 4, maxlength: 400, placeholder: 'I teach maths to Class 3 and love telling stories.' }, user.bio || ''), h('p.hint', {}, 'Shown under your posts and on your author page. 400 letters at most.')),
         h('label', {}, 'Email', h('input.field', { value: user.email, disabled: true }), h('p.hint', {}, 'From your Google account. Other people do not see it.')),
         save);
     form.onsubmit = async e => {
         e.preventDefault();
         save.disabled = true;
+        save.textContent = picked ? 'Uploading photo…' : 'Saving…';
         try {
             if (picked) {
                 const b = await createImageBitmap(picked), s = Math.min(b.width, b.height), c = h('canvas', { width: 400, height: 400 });
@@ -83,13 +85,14 @@ function profile() {
                 url = (await api('upload_blog_image.php', { file: new File([blob], 'me.jpg', { type: 'image/jpeg' }) })).url;
                 picked = null;
             }
-            const r = await api('profile.php', { data: { name: form.name.value, picture: url } });
+            const r = await api('profile.php', { data: { name: form.elements.name.value, bio: form.elements.bio.value, picture: url } });
             login.save({ ...login.data, user: r.user });
             toast('Profile saved.');
         } catch (err) { toast(err.message, true); }
         save.disabled = false;
+        save.textContent = 'Save';
     };
-    return [head('My profile'), form, h('div.section', {}, h('h2', { style: 'font-size:19px;margin-bottom:8px' }, 'Signed in on another device?'),
+    return [head('My profile', h('a.btn.line', { href: authorUrl(user.id) }, 'See my author page')), form, h('div.section', {}, h('h2', { style: 'font-size:19px;margin-bottom:8px' }, 'Signed in on another device?'),
         h('p.muted', { style: 'margin-bottom:14px' }, 'This ends your login on all phones and computers, this one too.'),
         h('button.btn.line', { type: 'button', onclick: async () => { try { await api('google-auth/logout.php', { data: { everywhere: true } }); login.save(null); location.href = 'index.html'; } catch (e) { toast(e.message, true); } } }, 'Sign out everywhere'))];
 }

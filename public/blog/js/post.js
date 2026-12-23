@@ -75,6 +75,12 @@ function shareBar(likes) {
         }, icon('link-45deg')));
 }
 
+function moreStories(title, posts, link) {
+    return posts.length ? h('section.wrap.section', {}, h('h2', {}, title), h('div.grid', {}, posts.map(p =>
+        h('a.story', { href: postUrl(p.slug) }, picture(p.featured_image), h('div.body', {}, h('span.cat', {}, p.category_name || ''), h('h3', {}, p.title), h('div.small.muted', {}, day(p.published_at)))))),
+        link && h('div.more', {}, link)) : '';
+}
+
 async function load() {
     if (!query.get('slug') && !query.get('id')) { location.replace('index.html'); return; }
     let r;
@@ -100,8 +106,11 @@ async function load() {
             post.tags.length > 0 && h('div.chips', {}, post.tags.map(t => h('a.chip', { href: 'index.html?tag=' + encodeURIComponent(t) }, '#' + t))),
             post.is_live && shareBar(r.likes),
             post.is_live && post.can_edit && h('p', { style: 'margin-top:14px' }, h('a', { href: 'create-blog.html?id=' + post.id }, icon('pencil'), ' Edit this post')),
+            post.is_live && r.author && h('section.about', { 'aria-label': 'About the author' }, authorCard(r.author, 'h2',
+                r.author.posts > 1 && h('a', { href: authorUrl(r.author.id) }, `See all ${r.author.posts} stories`),
+                login.user?.id === r.author.id && !r.author.bio && h('a', { href: 'user-portal.html#profile' }, 'Add a few words about yourself'))),
             post.is_live && h('section.section', { id: 'comments' }, h('h2', {}, 'Comments'), commentBox(null, c => list.prepend(drawComment(c))), list)),
-        r.related_posts.length ? h('section.wrap.section', {}, h('h2', {}, 'More stories'), h('div.grid', {}, r.related_posts.map(p =>
-            h('a.story', { href: postUrl(p.slug) }, picture(p.featured_image), h('div.body', {}, h('span.cat', {}, p.category_name || ''), h('h3', {}, p.title), h('div.small.muted', {}, day(p.published_at))))))) : '');
+        moreStories(`More from ${r.author?.name || 'this author'}`, r.author_posts || [], r.author?.posts > 4 && h('a.btn.line', { href: authorUrl(r.author.id) }, `See all ${r.author.posts} stories`)),
+        moreStories('More stories', r.related_posts));
 }
 load();
