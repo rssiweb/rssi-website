@@ -30,6 +30,8 @@
 
     <!-- Template Main CSS File -->
     <link href="/css/main.css?v=7.1.0" rel="stylesheet">
+    <!-- Latest updates: posts with reactions and comments (shared with the portal home page) -->
+    <link href="/css/rssi-posts.css?v=1.0.0" rel="stylesheet">
 
     <!-- Google Tag (gtag.js) - Place After CSS to Ensure Fast Rendering -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=AW-11316670180"></script>
@@ -560,6 +562,34 @@
     </style>
     <style>
         /* RSSI Blog Section - Updated with main theme colors */
+        /* Latest updates (posts from the team) */
+        .rssi-updates-section .section-title {
+            color: var(--color-secondary);
+            font-weight: 600;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .rssi-updates-section .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: var(--color-primary);
+        }
+
+        .rssi-updates-section .sub {
+            color: #6b7280;
+            margin: 10px 0 0;
+        }
+
+        .rssi-updates-section .see-all {
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
         .rssi-blogs-section {
             font-family: inherit;
             /* Inherit from parent */
@@ -2454,6 +2484,22 @@
         <!-- End CSR Partnerships Section -->
 
         <!-- Latest Blogs Section -->
+        <!-- ======= Latest updates: what the team is doing, with reactions and comments ======= -->
+        <section class="rssi-updates-section py-5" id="latest-updates">
+            <div class="container">
+                <div class="row mb-4">
+                    <div class="col-12 d-flex flex-wrap justify-content-between align-items-end gap-2">
+                        <div>
+                            <h2 class="section-title mb-0">Latest Updates</h2>
+                            <p class="sub">What's happening in our classrooms and centres. React and comment with your Google account.</p>
+                        </div>
+                        <a href="/announcements.html" class="see-all">See all updates <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                </div>
+                <div id="rssiUpdates"></div>
+            </div>
+        </section>
+
         <section class="rssi-blogs-section py-5 bg-light">
             <div class="container">
                 <div class="row mb-4">
@@ -2538,6 +2584,11 @@
     <!-- Load jQuery -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="/js/main.js?v=8.0.0"></script>
+    <script src="/js/rssi-posts.js?v=1.0.0"></script>
+    <script>
+        // Latest updates: the newest 3 posts; opening one shows photos, video and comments
+        document.addEventListener('DOMContentLoaded', () => RSSIPosts.cards(document.getElementById('rssiUpdates'), { limit: 3 }));
+    </script>
     <script src="/js/custom.js?v=2.1.0"></script>
     <script src="/js/notice-ticker.js?v=1.0.0"></script>
     <script>
@@ -3140,4 +3191,4 @@
     </script>
 </body>
 
-</html>
+</html>

@@ -36,6 +36,8 @@
 
     <!-- Template Main CSS File -->
     <link href="/css/main.css?v=7.1.0" rel="stylesheet">
+    <!-- Posts with reactions and comments (shared with the portal home page) -->
+    <link href="/css/rssi-posts.css?v=1.0.0" rel="stylesheet">
 
     <style>
         /* Base Styles for #custom-section */
@@ -126,6 +128,11 @@
             font-size: 0.875rem;
             color: #777;
             /* Light gray for date */
+        }
+
+        /* Notices stay in view while the posts scroll */
+        @media (min-width: 992px) {
+            #custom-section .ann-side { position: sticky; top: 90px; }
         }
 
         /* Scrollable Content (Activities & Initiatives) */
@@ -341,8 +348,9 @@
             <div class="container" data-aos="fade-up">
                 <div id="custom-section" class="container">
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-lg-4">
                             <!-- <section class="section-content"> -->
+                            <div class="ann-side">
                             <h3 class="section-title">Announcements</h3>
                             <div class="news-item card">
                                 <!-- Nav tabs -->
@@ -371,34 +379,15 @@
                                     </div>
                                 </div>
                             </div>
+                            </div>
                             <!-- </section> -->
                         </div>
 
-                        <!-- Activities & Initiatives Section -->
-                        <div class="col-md-6">
-                            <!-- <section class="section-content"> -->
-                            <h2 class="section-title">Activities & Initiatives</h2>
-                            <div class="scrollable-content card">
-                                <!-- Blog Posts Container -->
-                                <div id="blog-posts"></div>
-
-                                <!-- Loading Spinner and Text -->
-                                <div class="d-flex justify-content-center align-items-center" id="loading-spinner">
-                                    <div class="spinner-border text-primary" role="status">
-                                        <span class="visually-hidden">Loading...</span>
-                                    </div>
-                                    <span class="ms-2">Loading...</span>
-                                </div>
-
-                                <!-- Load More Button and No More Posts Message -->
-                                <div class="d-flex justify-content-center mt-4">
-                                    <button id="load-more-btn" class="btn btn-gradient">Load More</button>
-                                    <p id="no-more-posts" class="text-muted text-center mt-4" style="display: none;">
-                                        That's all we have for you now.
-                                    </p>
-                                </div>
-                            </div>
-                            <!-- </section> -->
+                        <!-- Activities & Initiatives: posts from the team, with reactions and comments.
+                             Shared with the portal home page (js/rssi-posts.js, login.rssi.in/blog-api/posts.php). -->
+                        <div class="col-lg-8">
+                            <h2 class="section-title">Activities &amp; Initiatives</h2>
+                            <div id="rssi-posts"></div>
                         </div>
                     </div>
                 </div>
@@ -424,6 +413,7 @@
     <!-- Load jQuery -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="/js/main.js?v=8.0.0"></script>
+    <script src="/js/rssi-posts.js?v=1.0.0"></script>
 
     <script src="https://cdn.jsdelivr.net/gh/manucaralmo/GlowCookies@3.0.1/src/glowCookies.min.js"></script>
     <!-- Glow Cookies v3.0.1 -->
@@ -440,115 +430,8 @@
             ? "http://localhost:8082"
             : "https://login.rssi.in";
 
-        let offset = 0;
-        const limit = 3;
-
-        // Fetch blog data from the PHP backend
-        async function fetchBlogData() {
-            try {
-                console.log("Fetching blog data..."); // Debugging
-
-                // Show spinner and "Loading..." text
-                document.getElementById('loading-spinner').style.display = 'flex';
-                console.log("Spinner shown"); // Debugging
-
-                // Hide the "Load More" button while loading
-                document.getElementById('load-more-btn').style.display = 'none';
-                console.log("Load More button hidden during loading"); // Debugging
-
-                const response = await fetch(`${baseURL}/get_blog_data.php?offset=${offset}&limit=${limit}`);
-                const data = await response.json();
-
-                console.log("Data fetched:", data); // Debugging
-
-                if (data.success) {
-                    console.log("Data fetched successfully"); // Debugging
-                    renderBlogPosts(data.events, data.likes);
-
-                    // Hide spinner and "Loading..." text
-                    document.getElementById('loading-spinner').style.display = 'none';
-                    console.log("Spinner hidden"); // Debugging
-
-                    // Show "Load More" button if there are more posts
-                    if (data.has_more) {
-                        document.getElementById('load-more-btn').style.display = 'block';
-                        console.log("Load More button shown"); // Debugging
-                    } else {
-                        // Hide "Load More" button and show "No more posts" message
-                        document.getElementById('load-more-btn').style.display = 'none';
-                        document.getElementById('no-more-posts').style.display = 'block';
-                        console.log("No more posts message shown"); // Debugging
-                    }
-                } else {
-                    console.error('Failed to fetch blog data');
-                }
-            } catch (error) {
-                console.error('Error fetching blog data:', error);
-            } finally {
-                // Ensure the spinner is hidden even if an error occurs
-                document.getElementById('loading-spinner').style.display = 'none';
-                console.log("Spinner hidden (finally)"); // Debugging
-            }
-        }
-
-        // Function to convert URLs to clickable links
-        function makeClickableLinks(text) {
-            const urlPattern = /(https?:\/\/[^\s]+)/g;
-            return text.replace(urlPattern, '<a href="$1">$1</a>');
-        }
-
-        // Function to convert newlines to <br> tags
-        function nl2br(text) {
-            return text.replace(/\n/g, '<br>');
-        }
-
-        // Render blog posts on the page
-        function renderBlogPosts(events, likes) {
-            const blogPostsContainer = document.getElementById('blog-posts');
-
-            events.forEach(event => {
-                const eventHtml = `
-                <div class="post">
-                    <div class="d-flex align-items-center mb-3">
-                        <div class="profile-photo">
-                            ${event.photo ? `<img src="${event.photo}" alt="${event.fullname}">` :
-                        `<div class="d-flex align-items-center justify-content-center bg-secondary text-white" style="width: 50px; height: 50px; border-radius: 50%;">
-                                ${event.fullname.charAt(0).toUpperCase()}
-                            </div>`}
-                        </div>
-                        <div>
-                            <h5 class="mb-0">${event.fullname}</h5>
-                            <small class="text-muted">${new Date(event.created_at).toLocaleString()}</small>
-                        </div>
-                    </div>
-                    <!--<h3>${event.event_name}</h3>-->
-                    <p>${nl2br(makeClickableLinks(event.event_description))}</p>
-                    ${event.event_image_url ? `<img src="${event.event_image_url}" class="img-fluid rounded mb-3" alt="Event image" style="max-height: 500px; object-fit: contain;" loading="lazy">` : ''}
-                    <div class="d-flex align-items-center mt-3 text-muted">
-                        <div class="pointer" onclick="toggleLike(${event.event_id})">
-                            <i class="bi bi-hand-thumbs-up me-1"></i>
-                            <span>Like</span>
-                            <span class="ms-2">${likes[event.event_id].like_count}</span>
-                        </div>
-                        <div class="ms-2">
-                            ${likes[event.event_id].liked_users.slice(0, 2).join(', ')} 
-                            ${likes[event.event_id].liked_users.length > 2 ? `and ${likes[event.event_id].liked_users.length - 2} others` : ''}
-                        </div>
-                    </div>
-                </div>
-            `;
-                blogPostsContainer.insertAdjacentHTML('beforeend', eventHtml);
-            });
-        }
-
-        // Load more posts when the button is clicked
-        document.getElementById('load-more-btn').addEventListener('click', () => {
-            offset += limit;
-            fetchBlogData();
-        });
-
-        // Fetch and render blog data when the page loads
-        document.addEventListener('DOMContentLoaded', fetchBlogData);
+        // Activities & Initiatives: posts with reactions and comments
+        document.addEventListener('DOMContentLoaded', () => RSSIPosts.feed(document.getElementById('rssi-posts'), { filters: true, limit: 5 }));
     </script>
     <!-- View More Modal (Simplified - no tabs) -->
     <div class="modal fade" id="viewMoreModal" tabindex="-1" aria-labelledby="viewMoreModalLabel" aria-hidden="true">
@@ -778,4 +661,4 @@
     </script>
 </body>
 
-</html>
+</html>
