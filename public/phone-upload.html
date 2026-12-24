@@ -24,6 +24,11 @@
         .doc.sent { border-color: #a3cfbb; }
         .doc img.thumb { max-height: 70px; border-radius: 6px; float: right; margin-left: 8px; }
         .badge-sent { background: #d1e7dd; color: #0f5132; font-weight: 600; }
+        .sentlist { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+        .sentlist li { background: #f3f5f8; border-radius: 8px; padding: 4px; text-align: center; font-size: .72rem; color: #0f5132; }
+        .sentlist li img { width: 100%; height: 62px; object-fit: cover; border-radius: 6px; display: block; margin-bottom: 2px; }
+        .sentlist li i.pdf { font-size: 2rem; color: #6c757d; display: block; height: 62px; line-height: 62px; }
+        .sentlist li.fail { color: #b02a37; }
     </style>
 </head>
 
@@ -61,33 +66,40 @@
                     if (!j.success) { msg(j.expired ? 'warning' : 'danger', esc(j.message || 'This link is not valid.')); return; }
                     SLOTS = j.slots || {};
                     if (j.title) { document.getElementById('title').textContent = j.title; document.title = j.title; }
-                    draw(SLOTS, j.received || []);
+                    draw(SLOTS, j.received || [], j.counts || {});
                     const end = new Date(j.expires_at);
                     document.getElementById('expiry').textContent = 'This link works until ' + end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '.';
                 })
                 .catch(() => msg('danger', 'Could not connect. Please check the internet connection and reload this page.'));
 
-            function draw(slots, received) {
+            function draw(slots, received, counts) {
+                counts = counts || {};
                 let keys = Object.keys(slots);
                 if (first && slots[first]) keys = [first, ...keys.filter((k) => k !== first)];
-                document.getElementById('docs').innerHTML = keys.map((k) => `
-                    <div class="doc ${k === first ? 'first' : ''} ${received.includes(k) ? 'sent' : ''}" data-slot="${esc(k)}">
+                document.getElementById('docs').innerHTML = keys.map((k) => {
+                    const multi = !!slots[k].multi, n = (counts[k] || 0);
+                    return `
+                    <div class="doc ${k === first || multi ? 'first' : ''} ${received.includes(k) && !multi ? 'sent' : ''}" data-slot="${esc(k)}" data-multi="${multi ? 1 : 0}" data-n="${n}">
                         <h2><i class="bi ${esc(slots[k].icon || 'bi-file-earmark')}"></i> ${esc(slots[k].label)}
-                            ${received.includes(k) ? '<span class="badge badge-sent ms-1">Sent</span>' : ''}</h2>
+                            ${multi ? `<span class="badge badge-sent ms-1 cnt" ${n ? '' : 'hidden'}>${n} sent</span>` : (received.includes(k) ? '<span class="badge badge-sent ms-1">Sent</span>' : '')}</h2>
                         <div class="hint">${esc(slots[k].hint || '')}</div>
                         <div class="btns">
-                            <label class="btn btn-primary mb-0"><i class="bi bi-camera"></i> Take photo
+                            <label class="btn btn-primary mb-0"><i class="bi bi-camera"></i> ${multi ? 'Photo of a bill' : 'Take photo'}
                                 <input type="file" accept="image/*" capture="environment" hidden></label>
-                            <label class="btn btn-outline-primary mb-0"><i class="bi bi-images"></i> Choose file
-                                <input type="file" accept="${slots[k].pdf ? 'image/*,application/pdf' : 'image/*'}" hidden></label>
+                            <label class="btn btn-outline-primary mb-0"><i class="bi bi-images"></i> ${multi ? 'Choose files' : 'Choose file'}
+                                <input type="file" accept="${slots[k].pdf ? 'image/*,application/pdf' : 'image/*'}" ${multi ? 'multiple' : ''} hidden></label>
                         </div>
                         <div class="state"></div>
-                    </div>`).join('');
+                        ${multi ? '<ul class="sentlist"></ul>' : ''}
+                    </div>`;
+                }).join('');
                 document.querySelectorAll('.doc input[type=file]').forEach((inp) => {
-                    inp.addEventListener('change', () => {
-                        const f = inp.files[0];
+                    inp.addEventListener('change', async () => {
+                        const list = [...inp.files];
                         inp.value = '';
-                        if (f) send(inp.closest('.doc'), f);
+                        const doc = inp.closest('.doc');
+                        if (doc.dataset.multi === '1') { for (const f of list) await send(doc, f); }
+                        else if (list[0]) send(doc, list[0]);
                     });
                 });
             }
@@ -117,22 +129,31 @@
                 return file;
             }
 
-            async function send(doc, original) {
+            function send(doc, original) {
+                return new Promise(async (done) => {
                 const slot = doc.dataset.slot;
+                const multi = doc.dataset.multi === '1';
                 const state = doc.querySelector('.state');
                 doc.querySelectorAll('.btn').forEach((b) => b.classList.add('disabled'));
-                state.innerHTML = '<div class="progress" style="height:8px"><div class="progress-bar progress-bar-striped progress-bar-animated" style="width:5%"></div></div>';
+                state.innerHTML = '<div class="progress" style="height:8px"><div class="progress-bar progress-bar-striped progress-bar-animated" style="width:5%"></div></div>' + (multi ? '<div class="small text-muted mt-1">Sending ' + esc(original.name || 'photo') + '…</div>' : '');
                 const file = await shrink(original, slot);
                 const fd = new FormData();
                 fd.append('t', token); fd.append('slot', slot); fd.append('file', file, file.name || 'file');
                 const xhr = new XMLHttpRequest();
                 xhr.open('POST', `${API}?action=upload`);
-                xhr.upload.onprogress = (e) => { if (e.lengthComputable) state.querySelector('.progress-bar').style.width = Math.max(5, e.loaded / e.total * 100) + '%'; };
+                xhr.upload.onprogress = (e) => { if (e.lengthComputable) { const pb = state.querySelector('.progress-bar'); if (pb) pb.style.width = Math.max(5, e.loaded / e.total * 100) + '%'; } };
                 xhr.onload = () => {
                     let j = {};
                     try { j = JSON.parse(xhr.responseText); } catch (e) { }
                     doc.querySelectorAll('.btn').forEach((b) => b.classList.remove('disabled'));
-                    if (j.success) {
+                    if (j.success && multi) {
+                        const n = (+doc.dataset.n || 0) + 1; doc.dataset.n = n;
+                        const c = doc.querySelector('.cnt'); c.hidden = false; c.textContent = n + ' sent';
+                        const li = document.createElement('li');
+                        li.innerHTML = (file.type.startsWith('image/') ? `<img src="${URL.createObjectURL(file)}" alt="">` : '<i class="bi bi-file-earmark-pdf pdf"></i>') + `<i class="bi bi-check-circle-fill"></i> Bill ${n}`;
+                        doc.querySelector('.sentlist').appendChild(li);
+                        state.innerHTML = '<span class="text-success"><i class="bi bi-check-circle-fill"></i> Sent. Each photo becomes a bill on the computer.</span><br><span class="small text-muted">Take the next bill, or go back to the computer when you are done.</span>';
+                    } else if (j.success) {
                         doc.classList.add('sent');
                         const thumb = file.type.startsWith('image/') ? `<img class="thumb" src="${URL.createObjectURL(file)}" alt="">` : '';
                         state.innerHTML = `${thumb}<span class="text-success"><i class="bi bi-check-circle-fill"></i> Sent. It will appear on the computer's form in a few seconds.</span><br><span class="small text-muted">Not clear? Take it again – the new one replaces it.</span>`;
@@ -142,12 +163,15 @@
                         state.innerHTML = `<span class="text-danger"><i class="bi bi-exclamation-triangle"></i> ${esc(j.message || 'Upload failed. Please try again.')}</span>`;
                         if (j.expired) msg('warning', esc(j.message));
                     }
+                    done();
                 };
                 xhr.onerror = () => {
                     doc.querySelectorAll('.btn').forEach((b) => b.classList.remove('disabled'));
                     state.innerHTML = '<span class="text-danger"><i class="bi bi-wifi-off"></i> Upload failed – check the internet connection and try again.</span>';
+                    done();
                 };
                 xhr.send(fd);
+                });
             }
         })();
     </script>
