@@ -111,7 +111,12 @@
     }, true);
     // photos in posts: a shimmer until each one has loaded, then it fades in
     const PHOTO = '.rp-pg img, .rp-mini .ph img';
-    const markLoaded = (img) => { img.classList.add('ok'); img.parentElement && img.parentElement.classList.add('ok'); };
+    const markLoaded = (img) => {
+        img.classList.add('ok'); img.parentElement && img.parentElement.classList.add('ok');
+        // the first photo's shape picks the collage layout: landscape = big on top, otherwise big on the left
+        const g = img.closest('.rp-pg');
+        if (g && img.naturalWidth && img.parentElement === g.firstElementChild) g.classList.toggle('land', img.naturalWidth > img.naturalHeight * 1.15);
+    };
     document.addEventListener('load', (e) => { if (e.target.matches && e.target.matches(PHOTO)) markLoaded(e.target); }, true);
     document.addEventListener('error', (e) => { if (e.target.matches && e.target.matches(PHOTO)) markLoaded(e.target); }, true);
     const markCached = (root) => $$(PHOTO, root).forEach(img => { if (img.complete && img.naturalWidth) markLoaded(img); });

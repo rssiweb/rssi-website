@@ -48,10 +48,20 @@
 .rp-pg button:hover img { transform: scale(1.02); }
 .rp-pg.n1 { display: block; }
 .rp-pg.n1 img { height: auto; max-height: 560px; object-fit: contain; }
-.rp-pg.n2 { grid-template-columns: 1fr 1fr; grid-auto-rows: 260px; }
-.rp-pg.n3 { grid-template-columns: 2fr 1fr; grid-template-rows: 180px 180px; }
+/* Photo collage: shape follows the first photo, like Facebook. Portrait or square first photo (default): big on the left, the rest stacked on the right.
+   First photo landscape (.land, set by script once it loads): big on top, the rest in a row below. The whole collage keeps a fixed shape, so it scales on any screen. */
+.rp-pg.n2, .rp-pg.n3, .rp-pg.n4 { width: 100%; max-height: 680px; }
+.rp-pg.n2 img, .rp-pg.n3 img, .rp-pg.n4 img { position: absolute; inset: 0; object-position: center 30%; }
+.rp-pg.n2 { aspect-ratio: 4 / 3; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+.rp-pg.n3 { aspect-ratio: 1 / 1; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }
 .rp-pg.n3 button:first-child { grid-row: 1 / 3; }
-.rp-pg.n4 { grid-template-columns: 1fr 1fr; grid-auto-rows: 190px; }
+.rp-pg.n4 { aspect-ratio: 1 / 1; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.rp-pg.n4 button:first-child { grid-row: 1 / 4; }
+.rp-pg.n2.land { aspect-ratio: 4 / 5; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.rp-pg.n3.land { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 2fr) minmax(0, 1fr); }
+.rp-pg.n3.land button:first-child { grid-row: auto; grid-column: 1 / 3; }
+.rp-pg.n4.land { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 2fr) minmax(0, 1fr); }
+.rp-pg.n4.land button:first-child { grid-row: auto; grid-column: 1 / 4; }
 .rp-pg .plus { position: absolute; inset: 0; background: rgba(15, 23, 42, .5); color: #fff; font-size: 28px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
 .rp-sum { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sub); padding: 10px 2px 8px; min-height: 20px; }
 .rp-sum .emo span { width: 20px; height: 20px; border-radius: 50%; background: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; box-shadow: 0 0 0 2px #fff; margin-left: -4px; }
@@ -158,7 +168,6 @@
 .rp-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 @media (max-width: 575px) {
     .rp-card { padding: 14px 14px 4px; border-radius: 14px; }
-    .rp-pg.n2 { grid-auto-rows: 170px; } .rp-pg.n3 { grid-template-rows: 130px 130px; } .rp-pg.n4 { grid-auto-rows: 140px; }
     .rp-ov { padding: 12px 6px; }
     .rp-acct { margin-left: 0; width: 100%; }
 }
